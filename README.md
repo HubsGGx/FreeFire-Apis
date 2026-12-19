@@ -2,11 +2,6 @@
 
 > **API simples e direta de Free Fire em JSON: perfil completo, busca por nick e guilda, itens, imagens prontas do visual e do cartão do jogador, amigos, guilda, carteira, tokens e inventário. Tudo por requisição `GET`, sem SDK.**
 
-![API Online](https://img.shields.io/badge/API-Online-22c55e?style=for-the-badge)
-![Base URL](https://img.shields.io/badge/Base%20URL-apis.freefirelikes.com-2563eb?style=for-the-badge)
-![JSON](https://img.shields.io/badge/Resposta-JSON-f59e0b?style=for-the-badge)
-![Sem chave](https://img.shields.io/badge/Consultas-Sem%20chave-9333ea?style=for-the-badge)
-
 **Base URL**
 
 ```
@@ -17,47 +12,26 @@ https://apis.freefirelikes.com
 
 ## **Visão geral**
 
-> **As consultas públicas (perfil, busca, guilda, item e imagens) não pedem chave nem token. As rotas da própria conta pedem uma autenticação: `uid` + `password` da conta guest, `access_token` ou `jwt_token` — só uma por vez.**
+> **Consulta pública não pede chave nem token. Rota da própria conta pede uma autenticação: `uid` + `password` da conta guest, `access_token` ou `jwt_token`, só uma por vez.**
 
-| Método | Endpoint | Descrição |
-| --- | --- | --- |
-| `GET` | `/` | Status do serviço |
-| `GET` | `/GetMe` | Estatísticas das suas requisições nesta sessão |
-| `GET` | `/GetBots` | Contas bot disponíveis por região |
-| `GET` | `/GetPlayer?uid=&region=` | Perfil completo do jogador |
-| `GET` | `/SearchPlayer?query=&region=` | Busca jogadores pelo nick |
-| `GET` | `/SearchClan?query=&region=` | Busca guildas pelo nome |
-| `GET` | `/GetClan?uid=&region=` | Detalhes de uma guilda |
-| `GET` | `/history-passe?uid=&region=` | Histórico de passes do jogador |
-| `GET` | `/info-item?id=` | Nome, classificação e imagem de um item |
-| `GET` | `/items/<id>.png` | Imagem PNG direta do item |
-| `GET` | `/GetOneDb?uid=&format=` | Imagem do item, banco 1 |
-| `GET` | `/GetTwoDb?uid=&format=` | Imagem do item, banco 2 |
-| `GET` | `/clothes/<id>.png` | Imagem do visual gerada pelo `/GetPlayer` |
-| `GET` | `/profileCard/<id>.png` | Cartão do jogador gerado pelo `/GetPlayer` |
-| `GET` | `/GetWallet` | Moedas, diamantes e nível pago da conta |
-| `GET` | `/GetHistoryLogin` | Histórico de logins da conta |
-| `GET` | `/GetDynamicDuo` | Parceiro de Duo Dinâmico da conta |
-| `GET` | `/GetFriendList` | Lista de amigos da conta |
-| `GET` | `/AddingFriend?id=` | Envia pedido de amizade |
-| `GET` | `/RemoveFriend?id=` | Remove um amigo |
-| `GET` | `/AcceptFriend?id=` | Aceita um pedido de amizade |
-| `GET` | `/RejectFriend?id=` | Recusa um pedido de amizade |
-| `GET` | `/ClanJoin?clan=` | Pede para entrar numa guilda |
-| `GET` | `/ClanQuit?clan=` | Sai da guilda |
-| `GET` | `/GetToken` | Gera/converte token da conta |
-| `GET` | `/RevokeToken?access_token=` | Revoga um access token |
-| `GET` | `/GetInventory` | Inventário completo da conta |
-| `GET` | `/GetOutfit` | Visual equipado da conta |
-| `GET` | `/ChangeOutfit?slot=&NewId=` | Troca uma peça do visual |
-| `GET` | `/ChangeCharacter?NewCharacterId=` | Troca o personagem |
-| `GET` | `/EquipEmote?NewEmote=` | Equipa um emote |
-| `GET` | `/EquipWeaponSkin?NewWeapon=` | Equipa uma skin de arma |
-| `GET` | `/ChangeAvatar?NewAvatar=` | Troca o avatar |
-| `GET` | `/EquipBackpack?Id=` | Equipa uma skin de mochila |
-| `GET` | `/GetSuspect` | Envia a conta para análise |
+| Área | Endpoints |
+| --- | --- |
+| Jogador | `/GetPlayer`, `/SearchPlayer`, `/history-passe` |
+| Guilda | `/SearchClan`, `/GetClan`, `/ClanJoin`, `/ClanQuit` |
+| Item e imagem | `/info-item`, `/items/<id>.png`, `/GetOneDb`, `/GetTwoDb`, `/clothes/<id>.png`, `/profileCard/<id>.png` |
+| Conta | `/GetWallet`, `/GetHistoryLogin`, `/GetDynamicDuo`, `/GetToken`, `/RevokeToken`, `/GetSuspect` |
+| Amigos | `/GetFriendList`, `/AddingFriend`, `/RemoveFriend`, `/AcceptFriend`, `/RejectFriend` |
+| Inventário e visual | `/GetInventory`, `/GetOutfit`, `/ChangeOutfit`, `/ChangeCharacter`, `/EquipEmote`, `/EquipWeaponSkin`, `/ChangeAvatar`, `/EquipBackpack` |
+| Serviço | `/GetMe`, `/GetBots` |
 
-**Regiões aceitas:** `BR`, `US`, `SAC`, `NA`, `IND`, `BD`, `ID`, `ME`, `VN`, `TH`, `CIS`, `RU`, `PK`, `SG`, `EU` e `TW`. A disponibilidade de cada região depende das contas bot ativas nela — confira em `/GetBots`.
+**Regiões aceitas:** `BR`, `US`, `SAC`, `NA`, `IND`, `BD`, `ID`, `ME`, `VN`, `TH`, `CIS`, `RU`, `PK`, `SG`, `EU` e `TW`. A disponibilidade de cada região depende das contas bot ativas nela. Confira em `/GetBots`.
+
+```mermaid
+flowchart LR
+    A[SearchPlayer pelo nick] --> B[Pega o accountid]
+    B --> C[GetPlayer com images=true]
+    C --> D[Perfil + imagem do visual + cartão]
+```
 
 ---
 
@@ -88,19 +62,15 @@ curl "https://apis.freefirelikes.com/info-item?id=203000001"
 
 ## **Convenções**
 
-### **Parâmetros comuns**
-
 | Parâmetro | Tipo | Descrição |
 | --- | --- | --- |
-| `formatar` | `bool` | `true` devolve números com ponto (`1.234.567`), datas em `dd/mm/aaaa às hh:mm:ss` e ranks pelo nome (`Heroic`, `Diamond 3`...). Sem ele, vem número cru e timestamp |
-| `images` | `bool` | Nas rotas que aceitam, inclui as imagens/links de imagem na resposta |
+| `formatar` | `bool` | `true` devolve números com ponto (`1.234.567`), datas em `dd/mm/aaaa às hh:mm:ss` e ranks pelo nome. Sem ele, vem número cru e timestamp |
+| `images` | `bool` | Inclui as imagens/links de imagem na resposta, nas rotas que aceitam |
 | `forceRefresh` | `bool` | Só no `/GetPlayer`: ignora o cache e busca o perfil de novo |
 
-Os nomes dos parâmetros não diferenciam maiúsculas de minúsculas (`Region`, `REGION` e `region` funcionam). Valores booleanos aceitos: `true`, `1`, `sim`, `yes`, `on`.
+Os nomes dos parâmetros não diferenciam maiúsculas de minúsculas. Valores booleanos aceitos: `true`, `1`, `sim`, `yes`, `on`.
 
-### **Autenticação da conta**
-
-As rotas da própria conta (carteira, amigos, guilda, inventário, troca de visual etc.) aceitam **uma** destas formas:
+**Autenticação da conta:** as rotas da própria conta aceitam **uma** destas formas:
 
 | Forma | Parâmetros | Descrição |
 | --- | --- | --- |
@@ -109,149 +79,18 @@ As rotas da própria conta (carteira, amigos, guilda, inventário, troca de visu
 | JWT | `jwt_token` | JWT do jogo já gerado |
 
 > [!WARNING]
-> Envie **só uma** forma por vez. Misturar conta guest com token retorna `INVALID_AUTH`, e mandar um JWT dentro de `access_token` retorna `JWT_IN_ACCESS_TOKEN` — JWT vai em `jwt_token`.
+> Envie **só uma** forma por vez. Misturar conta guest com token retorna `INVALID_AUTH`, e mandar um JWT dentro de `access_token` retorna `JWT_IN_ACCESS_TOKEN`. JWT vai em `jwt_token`.
 
 > [!IMPORTANT]
 > Senha e token vão na URL. **Não compartilhe o link** de uma requisição autenticada, porque quem tiver ele acessa a conta por essas rotas.
 
-### **Resposta padrão**
-
-Toda rota JSON segue o mesmo padrão: `success` e `result` no sucesso; `success: false`, `error`, `message` e `solution` no erro (veja a seção **Erros**).
-
-Campos vazios são omitidos da resposta. Se um campo não veio, é porque o jogo não retornou valor para ele naquele perfil/conta.
+Toda rota JSON segue o mesmo padrão: `success` e `result` no sucesso; `success: false`, `error`, `message` e `solution` no erro. Campo vazio é omitido da resposta. Se não veio, o jogo não retornou valor para ele.
 
 ---
 
 ## **Endpoints**
 
-### **1. Status do serviço**
-
-> **Versão do jogo, desenvolvedores e números gerais do serviço.**
-
-```
-GET /
-```
-
-**Resposta:**
-
-```json
-{
-  "success": true,
-  "result": {
-    "ReleaseVersion": "OB56 - 1.135.4",
-    "Developers": "@HubsGGx • @YoshGGx",
-    "TelegramChannel": "https://t.me/M4niacNews",
-    "ServiceStatus": {
-      "DailyRequests": "3.157",
-      "TotalRequests": "7.622.355",
-      "AverageResponseTime": "833ms",
-      "Uptime": "0 days • 0 hours • 31 minutes",
-      "Status": "online"
-    }
-  }
-}
-```
-
----
-
-### **2. Suas estatísticas**
-
-> **Estatísticas das requisições feitas nesta sessão (cookie): total, sucesso, latência e últimas rotas chamadas.**
-
-```
-GET /GetMe?formatar=true
-```
-
-| Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
-| `formatar` | `bool` | Não | Números e datas formatados |
-
-**Resposta:**
-
-```json
-{
-  "success": true,
-  "result": {
-    "BotActive": true,
-    "LastActivityAt": "19/12/2026 às 00:14:35",
-    "LastRegion": "BR",
-    "TotalCount": "12",
-    "WindowCount": "3",
-    "SecondsSinceLastActivity": "5",
-    "RequestStats": {
-      "TotalRequests": "12",
-      "SuccessfulRequests": "11",
-      "FailedRequests": "1",
-      "SuccessRate": 91.67
-    },
-    "LatencyStats": {
-      "LastPing": 120.5,
-      "AveragePing": 98.2,
-      "MinPing": 40.1,
-      "MaxPing": 300.0,
-      "LastResponseTime": 0.4,
-      "AverageResponseTime": 0.35
-    },
-    "RecentActivity": {
-      "LastRequest": "19/12/2026 às 00:14:35",
-      "LastEndpoints": ["/GetPlayer • 0.4s • RESPONSE OK"]
-    }
-  }
-}
-```
-
-| Campo | Descrição |
-| --- | --- |
-| `BotActive` | Se houve requisição sua no último minuto |
-| `WindowCount` | Requisições suas no último minuto |
-| `RequestStats` | Totais e taxa de sucesso da sessão |
-| `LatencyStats` | Ping do servidor do jogo e tempo de resposta, em ms/s |
-| `RecentActivity.LastEndpoints` | Últimas 3 rotas chamadas, com tempo e status |
-
----
-
-### **3. Contas bot por região**
-
-> **Quantas contas bot existem em cada região, quantas estão disponíveis e quantas caíram.**
-
-```
-GET /GetBots
-```
-
-**Resposta:**
-
-```json
-{
-  "success": true,
-  "result": {
-    "AccountBot": [
-      {
-        "Accounts": "[2, 12345678901]",
-        "Region": "BR",
-        "TotalAccounts": "17",
-        "AvailableAccounts": "1",
-        "BannedAccounts": "16",
-        "ServerLink": "https://client.us.freefiremobile.com"
-      }
-    ]
-  }
-}
-```
-
-| Campo | Descrição |
-| --- | --- |
-| `Accounts` | Lista em texto: o primeiro número é o limite de contas ativas da região, os seguintes são os UIDs das contas bot no pool |
-| `TotalAccounts` | Total de contas cadastradas na região |
-| `AvailableAccounts` | Contas disponíveis agora |
-| `BannedAccounts` | Contas que já caíram |
-| `ServerLink` | Servidor do jogo usado na região |
-
-> [!NOTE]
-> Só aparecem as regiões que têm conta cadastrada. Se uma região não está na lista, ela está indisponível no momento.
-
----
-
-### **4. Perfil do jogador**
+### **1. Perfil do jogador**
 
 > **Perfil completo pelo UID: dados básicos, ranks, guilda, capitão, pet, social, inventário do visual e, com `images=true`, as imagens prontas do visual e do cartão.**
 
@@ -298,8 +137,6 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
       "lastLoginAt": "1790633087",
       "brPointsToNextRank": 100,
       "csPointsToNextRank": 1100,
-      "brPointsRate": 0.0,
-      "csPointsRate": 0.0,
       "xpInfo": {
         "levelText": "Conta level 9",
         "currentInLevel": 436,
@@ -310,7 +147,7 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
     },
     "clanBasicInfo": { "...": "dados da guilda do jogador" },
     "captainBasicInfo": { "...": "dados do capitão da guilda" },
-    "petInfo": { "id": 1300000113, "level": 1, "exp": 0, "isSelected": true },
+    "petInfo": { "id": 1300000113, "level": 1, "isSelected": true },
     "socialInfo": { "language": "LANGUAGEEN", "signature": "..." },
     "creditScoreInfo": { "creditScore": 100 },
     "inventory": {
@@ -337,38 +174,22 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
 }
 ```
 
-**Blocos do `result`:**
-
 | Bloco | Descrição |
 | --- | --- |
-| `clothesCard` | Links da imagem do visual (só com `images=true`) |
-| `profileCard` | Links do cartão do jogador (só com `images=true`) |
-| `basicInfo` | Nick, nível, EXP, região, ranks BR/CS, pontos, likes, banner, avatar, datas e `xpInfo` |
-| `clanBasicInfo` | Guilda do jogador, quando ele tem uma |
-| `captainBasicInfo` | Capitão da guilda, quando houver |
-| `petInfo` | Pet equipado |
-| `socialInfo` | Idioma, assinatura e tags sociais |
-| `creditScoreInfo` | Pontuação de crédito da conta |
+| `clothesCard` / `profileCard` | Links das imagens geradas, só com `images=true` |
+| `basicInfo` | Nick, nível, EXP, região, ranks BR/CS, pontos, likes, banner, avatar e datas |
+| `clanBasicInfo` / `captainBasicInfo` | Guilda do jogador e capitão dela, quando houver |
+| `petInfo` / `socialInfo` / `creditScoreInfo` | Pet equipado, idioma/assinatura e pontuação de crédito |
 | `inventory` | Personagem, roupas equipadas e skins de arma em exibição |
 
-**Campos calculados no `basicInfo`:**
-
-| Campo | Descrição |
-| --- | --- |
-| `brPointsToNextRank` / `csPointsToNextRank` | Pontos que faltam para o próximo rank |
-| `brPointsRate` / `csPointsRate` | Percentual do caminho até o próximo rank |
-| `xpInfo` | EXP atual no nível, total do nível, quanto falta e percentual |
-| `primeLevel` | Nível Prime, quando a conta tem |
+No `basicInfo` também vêm calculados `brPointsToNextRank` e `csPointsToNextRank` (pontos que faltam para o próximo rank), `brPointsRate` e `csPointsRate` (percentual do caminho), `xpInfo` (EXP do nível) e `primeLevel`, quando a conta tem.
 
 > [!NOTE]
 > Sem `images=true`, o `inventory` vem cru: `characterId` e as listas `clothes`/`weaponSkinShows` só com os IDs. Com `images=true`, cada item vem detalhado com nome, raridade, coleção e links de imagem.
 
-> [!TIP]
-> A resposta fica em cache por 60 segundos. Para forçar dados novos, use `forceRefresh=true`.
-
 ---
 
-### **5. Buscar jogador pelo nick**
+### **2. Buscar jogador pelo nick**
 
 > **Busca contas pelo nome e devolve UID, nível, EXP, likes, banner, avatar e guilda de cada resultado.**
 
@@ -381,8 +202,6 @@ GET /SearchPlayer?query=hubs&region=BR
 | `query` | `string` | Sim | Nick ou parte dele, até 64 caracteres |
 | `region` | `string` | Sim | Região da busca |
 | `formatar` | `bool` | Não | Números e datas formatados |
-
-**Resposta:**
 
 ```json
 {
@@ -410,7 +229,7 @@ GET /SearchPlayer?query=hubs&region=BR
 
 ---
 
-### **6. Buscar guilda pelo nome**
+### **3. Buscar guilda pelo nome**
 
 > **Busca guildas pelo nome: nível, slogan, capitão, membros, capacidade, pontos de atividade e requisitos.**
 
@@ -423,8 +242,6 @@ GET /SearchClan?query=hubs&region=BR
 | `query` | `string` | Sim | Nome ou parte dele, até 64 caracteres |
 | `region` | `string` | Sim | Região da busca |
 | `formatar` | `bool` | Não | Números e datas formatados |
-
-**Resposta:**
 
 ```json
 {
@@ -452,7 +269,7 @@ GET /SearchClan?query=hubs&region=BR
 
 ---
 
-### **7. Detalhes da guilda**
+### **4. Detalhes da guilda**
 
 > **Dados completos de uma guilda pelo ID: membros, online, pontos de atividade e requisitos de entrada.**
 
@@ -466,8 +283,6 @@ GET /GetClan?uid=1234567890&region=BR
 | `region` | `string` | Sim | Região da guilda |
 | `formatar` | `bool` | Não | Números, datas e ranks mínimos pelo nome |
 
-**Resposta:**
-
 ```json
 {
   "success": true,
@@ -479,7 +294,6 @@ GET /GetClan?uid=1234567890&region=BR
     "ClanSlogan": "Welcome!",
     "ClanCreatedAt": 1715550668,
     "ClanCaptainID": "987654321",
-    "ClanNoticeChangedAt": 1790633087,
     "ClanMembers": { "Total": 35, "Capacity": 50, "Online": 4 },
     "ClanActivityPoints": { "Total": 123456, "Weekly": 7890 },
     "ClanRequirements": {
@@ -494,7 +308,7 @@ GET /GetClan?uid=1234567890&region=BR
 
 ---
 
-### **8. Histórico de passes**
+### **5. Histórico de passes**
 
 > **Todos os passes do jogador, do primeiro até o atual: nível alcançado em cada um e se ele tinha o passe elite.**
 
@@ -507,8 +321,6 @@ GET /history-passe?uid=9333120359&region=BR
 | `uid` | `string` | Sim | ID da conta no jogo |
 | `region` | `string` | Sim | Região da conta |
 
-**Resposta:**
-
 ```json
 {
   "success": true,
@@ -517,15 +329,7 @@ GET /history-passe?uid=9333120359&region=BR
     "UID": "9333120359",
     "Region": "BR",
     "Level": 9,
-    "ClanName": "Hubs",
     "historyEpInfo": [
-      {
-        "PassEvent": 1,
-        "PassLevel": 0,
-        "hasElitePass": false,
-        "PassNamePtBr": "Passe Booyah #1",
-        "PassNameEn": "Booyah Pass #1"
-      },
       {
         "PassEvent": 54,
         "PassLevel": 120,
@@ -538,28 +342,17 @@ GET /history-passe?uid=9333120359&region=BR
 }
 ```
 
-| Campo | Descrição |
-| --- | --- |
-| `PassEvent` | Número do passe |
-| `PassLevel` | Nível alcançado naquele passe (`0` = não jogou) |
-| `hasElitePass` | Se tinha o passe elite |
-| `PassNamePtBr` / `PassNameEn` | Nome do passe em português e inglês |
+`PassLevel` é o nível alcançado naquele passe (`0` = não jogou) e `hasElitePass` diz se ele tinha o passe elite.
 
 ---
 
-### **9. Informações do item**
+### **6. Informações do item**
 
 > **Nome, tipo, coleção, raridade e links de imagem de qualquer item pelo ID.**
 
 ```
 GET /info-item?id=203000001
 ```
-
-| Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
-| `id` | `string` | Sim | ID do item |
-
-**Resposta:**
 
 ```json
 {
@@ -582,19 +375,13 @@ GET /info-item?id=203000001
 }
 ```
 
-| Campo | Descrição |
-| --- | --- |
-| `details.title` | Nome do item no banco 1 |
-| `details.titleTwo` | Nome do item no banco 2, quando existe |
-| `details.iconName` | Nome interno do ícone |
-| `details.ImageOne` / `ImageTwo` | Imagem do item em cada banco |
-| `classification` | Tipo, coleção e raridade |
+`title`/`ImageOne` vêm do banco 1 e `titleTwo`/`ImageTwo` do banco 2, quando o item existe nele.
 
 ---
 
-### **10. Imagens de item**
+### **7. Imagens de item**
 
-> **A imagem do item direto, no formato que você pedir. São dois bancos de imagens independentes: se um não tiver o item, tente o outro.**
+> **A imagem do item direto, no formato que você pedir. São dois bancos independentes: se um não tiver o item, tente o outro.**
 
 ```
 GET /items/203000001.png
@@ -604,7 +391,7 @@ GET /GetTwoDb?uid=203000001&format=webp
 
 | Rota | Descrição |
 | --- | --- |
-| `/items/<id>.png` | PNG direto do item (banco 1). `/image/<id>.png` redireciona para cá |
+| `/items/<id>.png` | PNG direto do item, banco 1. `/image/<id>.png` redireciona para cá |
 | `/GetOneDb` | Imagem do banco 1, no formato pedido |
 | `/GetTwoDb` | Imagem do banco 2, no formato pedido |
 
@@ -614,11 +401,11 @@ GET /GetTwoDb?uid=203000001&format=webp
 | `format` ou `formato` | `string` | Não | `jpg` (padrão), `jpeg`, `png`, `webp`, `bmp`, `gif` ou `tiff` |
 
 > [!NOTE]
-> Banner é servido do nosso banco de templates. Se o banner ainda não estiver cadastrado, a resposta é o erro `BANNER_NOTFOUND`.
+> Banner é servido do nosso banco de templates. Se ainda não estiver cadastrado, a resposta é `BANNER_NOTFOUND`.
 
 ---
 
-### **11. Imagem do visual e cartão do jogador**
+### **8. Imagem do visual e cartão do jogador**
 
 > **As imagens geradas pelo `/GetPlayer?images=true`: o visual completo do personagem com cada peça destacada, e o cartão com avatar, banner, nick, guilda e nível.**
 
@@ -636,7 +423,76 @@ GET /profileCard/MAC-6o1eGEO9.png
 
 ---
 
-### **12. Carteira da conta**
+### **9. Suas estatísticas**
+
+> **Estatísticas das requisições feitas nesta sessão: total, sucesso, latência e últimas rotas chamadas.**
+
+```
+GET /GetMe?formatar=true
+```
+
+```json
+{
+  "success": true,
+  "result": {
+    "BotActive": true,
+    "LastRegion": "BR",
+    "TotalCount": "12",
+    "WindowCount": "3",
+    "RequestStats": {
+      "TotalRequests": "12",
+      "SuccessfulRequests": "11",
+      "FailedRequests": "1",
+      "SuccessRate": 91.67
+    },
+    "LatencyStats": {
+      "LastPing": 120.5,
+      "AveragePing": 98.2,
+      "LastResponseTime": 0.4,
+      "AverageResponseTime": 0.35
+    },
+    "RecentActivity": {
+      "LastEndpoints": ["/GetPlayer • 0.4s • RESPONSE OK"]
+    }
+  }
+}
+```
+
+`WindowCount` é quantas requisições você fez no último minuto e `LastEndpoints` traz as últimas 3 rotas chamadas, com tempo e status.
+
+---
+
+### **10. Contas bot por região**
+
+> **Quantas contas bot existem em cada região, quantas estão disponíveis e quantas caíram.**
+
+```
+GET /GetBots
+```
+
+```json
+{
+  "success": true,
+  "result": {
+    "AccountBot": [
+      {
+        "Accounts": "[2, 12345678901]",
+        "Region": "BR",
+        "TotalAccounts": "17",
+        "AvailableAccounts": "1",
+        "BannedAccounts": "16",
+        "ServerLink": "https://client.us.freefiremobile.com"
+      }
+    ]
+  }
+}
+```
+
+Em `Accounts`, o primeiro número é o limite de contas ativas da região e os seguintes são os UIDs das contas bot no pool. Só aparecem as regiões que têm conta cadastrada.
+
+---
+
+### **11. Carteira da conta**
 
 > **Moedas, diamantes, diamantes Gop, total de recargas e nível pago.**
 
@@ -645,8 +501,6 @@ GET /GetWallet?uid=123456789&password=SENHA
 GET /GetWallet?access_token=ACCESS123
 GET /GetWallet?jwt_token=eyJ...
 ```
-
-**Resposta:**
 
 ```json
 {
@@ -671,15 +525,13 @@ Aceita `formatar=true` para números e data formatados.
 
 ---
 
-### **13. Histórico de logins**
+### **12. Histórico de logins**
 
 > **Últimos logins da conta: data, aparelho, arquitetura e memória.**
 
 ```
 GET /GetHistoryLogin?access_token=ACCESS123
 ```
-
-**Resposta:**
 
 ```json
 {
@@ -689,7 +541,7 @@ GET /GetHistoryLogin?access_token=ACCESS123
     "AccountName": "Teste",
     "AccountRegion": "BR",
     "AccountPlatform": "Guest",
-    "LoginsCount": 2,
+    "LoginsCount": 1,
     "Logins": [
       {
         "LoginAt": 1790633087,
@@ -706,15 +558,13 @@ Aceita `formatar=true` (data formatada e memória como `"4.096 MB"`).
 
 ---
 
-### **14. Duo Dinâmico**
+### **13. Duo Dinâmico**
 
 > **Parceiro de Duo Dinâmico da conta: nome, nível do duo, pontuação e dias ativos. `/DynamicDuo` é o mesmo endpoint.**
 
 ```
 GET /GetDynamicDuo?access_token=ACCESS123
 ```
-
-**Resposta:**
 
 ```json
 {
@@ -740,15 +590,13 @@ Aceita `formatar=true`. Conta sem duo retorna `DUO_NOT_FOUND`.
 
 ---
 
-### **15. Lista de amigos**
+### **14. Lista de amigos**
 
 > **Todos os amigos da conta, com nome, nível e região.**
 
 ```
 GET /GetFriendList?access_token=ACCESS123
 ```
-
-**Resposta:**
 
 ```json
 {
@@ -772,7 +620,7 @@ GET /GetFriendList?access_token=ACCESS123
 
 ---
 
-### **16. Ações de amizade**
+### **15. Ações de amizade**
 
 > **Enviar, remover, aceitar e recusar amizade. O `id` é o ID da conta do outro jogador no jogo.**
 
@@ -789,8 +637,6 @@ GET /RejectFriend?id=123456789&access_token=ACCESS123
 | `/RemoveFriend` | Remove o `id` da lista de amigos |
 | `/AcceptFriend` | Aceita o pedido pendente do `id` |
 | `/RejectFriend` | Recusa o pedido pendente do `id` |
-
-**Resposta:**
 
 ```json
 {
@@ -810,11 +656,11 @@ GET /RejectFriend?id=123456789&access_token=ACCESS123
 }
 ```
 
-Erros comuns: `FRIEND_ALREADY` (já são amigos), `FRIEND_NOT_FRIEND` (não são amigos), `FRIEND_NO_REQUEST` (não há pedido pendente desse jogador), `FRIEND_SELF` (tentou na própria conta).
+Erros comuns: `FRIEND_ALREADY` (já são amigos), `FRIEND_NOT_FRIEND` (não são amigos), `FRIEND_NO_REQUEST` (não há pedido pendente desse jogador) e `FRIEND_SELF` (tentou na própria conta).
 
 ---
 
-### **17. Entrar e sair de guilda**
+### **16. Entrar e sair de guilda**
 
 > **Pede para entrar numa guilda ou sai dela, usando a conta autenticada.**
 
@@ -826,8 +672,6 @@ GET /ClanQuit?clan=1234567890&access_token=ACCESS123
 | Parâmetro | Tipo | Obrigatório | Descrição |
 | --- | --- | --- | --- |
 | `clan` | `string` | Sim | ID da guilda |
-
-**Resposta:**
 
 ```json
 {
@@ -843,11 +687,11 @@ GET /ClanQuit?clan=1234567890&access_token=ACCESS123
 ```
 
 > [!NOTE]
-> Se a guilda tiver aprovação manual, o `/ClanJoin` envia o pedido e a entrada depende do capitão aprovar. Erros comuns: `CLAN_OTHER_CLAN` (já está em outra guilda), `CLAN_FULL` (guilda cheia), `CLAN_REQUIREMENTS` (não cumpre nível/rank mínimo), `CLAN_COOLDOWN` (precisa esperar para trocar de guilda) e `CLAN_NOT_MEMBER` (tentou sair de guilda que não é a sua).
+> Se a guilda tiver aprovação manual, o `/ClanJoin` envia o pedido e a entrada depende do capitão aprovar. Erros comuns: `CLAN_OTHER_CLAN`, `CLAN_FULL`, `CLAN_REQUIREMENTS`, `CLAN_COOLDOWN` e `CLAN_NOT_MEMBER`.
 
 ---
 
-### **18. Gerar token**
+### **17. Gerar token**
 
 > **Gera ou converte o token da conta a partir de uma fonte: access token, conta guest, JWT ou EAT. Devolve JWT, access token, open ID e os prazos.**
 
@@ -868,8 +712,6 @@ GET /GetToken?eat=https://...eat=...
 
 > [!WARNING]
 > Envie **só uma** fonte por vez. Nenhuma fonte retorna `TOKEN_SOURCE_MISSING`; mais de uma retorna `TOKEN_SOURCE_CONFLICT`.
-
-**Resposta:**
 
 ```json
 {
@@ -894,32 +736,23 @@ GET /GetToken?eat=https://...eat=...
     "TimesInfo": {
       "generatedJwtAt": 1790633087,
       "expiresJwtAt": 1790719487,
-      "expiresJwtInSeconds": 86400,
-      "generatedAccessAt": 1790633087,
-      "expiresAccessTokenAt": 1791227887
+      "expiresJwtInSeconds": 86400
     }
   }
 }
 ```
 
-| Campo | Descrição |
-| --- | --- |
-| `source` | Fonte usada: `access_token`, `uid_password`, `jwt` ou `eat` |
-| `account` | ID, nick, versão, plataforma, região e dados de emulador |
-| `TokensInfo` | Tokens gerados. `refreshToken` só vem da conta guest |
-| `TimesInfo` | Geração e expiração de cada token |
+`source` diz a fonte usada (`access_token`, `uid_password`, `jwt` ou `eat`). `refreshToken` só vem da conta guest.
 
 ---
 
-### **19. Revogar token**
+### **18. Revogar token**
 
 > **Desloga e revoga um access token. Depois disso ele não funciona mais.**
 
 ```
 GET /RevokeToken?access_token=ACCESS123
 ```
-
-**Resposta:**
 
 ```json
 {
@@ -937,19 +770,17 @@ GET /RevokeToken?access_token=ACCESS123
 }
 ```
 
-Token já inválido ou revogado retorna `REVOKE_INVALID_TOKEN`. Aceita `formatar=true` para a data formatada.
+Token já inválido ou revogado retorna `REVOKE_INVALID_TOKEN`. Aceita `formatar=true`.
 
 ---
 
-### **20. Inventário da conta**
+### **19. Inventário da conta**
 
 > **Todos os itens que a conta possui, agrupados por tipo. Com `images=true`, cada item vem com nome, raridade, coleção e imagem.**
 
 ```
 GET /GetInventory?access_token=ACCESS123&images=true
 ```
-
-**Resposta:**
 
 ```json
 {
@@ -976,19 +807,17 @@ GET /GetInventory?access_token=ACCESS123&images=true
 ```
 
 > [!NOTE]
-> Sem `images=true`, a resposta é leve: `items` vem só com os IDs e as categorias contam pelo tipo conhecido.
+> Sem `images=true`, a resposta é leve: `items` vem só com os IDs.
 
 ---
 
-### **21. Visual equipado**
+### **20. Visual equipado**
 
 > **O que a conta está usando agora: personagem e cada peça do visual, por slot.**
 
 ```
 GET /GetOutfit?access_token=ACCESS123&images=true
 ```
-
-**Resposta:**
 
 ```json
 {
@@ -1013,11 +842,11 @@ GET /GetOutfit?access_token=ACCESS123&images=true
 }
 ```
 
-Os slots do visual são: `head`, `shoe`, `bottom`, `top` e `facepaint`. `character` e `outfitDetails` só vêm com `images=true`.
+Os slots são `head`, `shoe`, `bottom`, `top` e `facepaint`. `character` e `outfitDetails` só vêm com `images=true`.
 
 ---
 
-### **22. Trocar o visual e equipamentos**
+### **21. Trocar o visual e equipamentos**
 
 > **Troca peça do visual, personagem, emote, skin de arma, avatar e mochila da conta autenticada. A conta precisa ter o item.**
 
@@ -1032,7 +861,7 @@ GET /EquipBackpack?Id=905000001&access_token=ACCESS123
 
 | Rota | Parâmetro | Descrição |
 | --- | --- | --- |
-| `/ChangeOutfit` | `slot` + `NewId` | Slot (`head`, `shoe`, `bottom`, `top`, `facepaint`) e ID da nova peça. `CharId` é opcional, para forçar o personagem |
+| `/ChangeOutfit` | `slot` + `NewId` | Slot (`head`, `shoe`, `bottom`, `top`, `facepaint`) e ID da nova peça. `CharId` opcional, para forçar o personagem |
 | `/ChangeCharacter` | `NewCharacterId` | ID do novo personagem. O visual atual é mantido |
 | `/EquipEmote` | `NewEmote` | ID do emote |
 | `/EquipWeaponSkin` | `NewWeapon` | ID da skin de arma |
@@ -1040,8 +869,6 @@ GET /EquipBackpack?Id=905000001&access_token=ACCESS123
 | `/EquipBackpack` | `Id` | ID da skin de mochila |
 
 Os parâmetros aceitam apelidos: `new_id`/`id` no lugar de `NewId`, `char_id`/`character_id` no lugar de `CharId`, e `id` no lugar de `NewCharacterId`, `NewEmote`, `NewWeapon` e `NewAvatar`.
-
-**Resposta do `/ChangeOutfit`:**
 
 ```json
 {
@@ -1064,13 +891,13 @@ Os parâmetros aceitam apelidos: `new_id`/`id` no lugar de `NewId`, `char_id`/`c
 }
 ```
 
-As outras rotas respondem no mesmo padrão, com o campo do que foi equipado: `newCharacterId` (mais `petId` e `outfitPreserved`), `newEmote`, `newWeapon`, `newAvatar` ou `newBackpack`.
+As outras rotas respondem no mesmo padrão, com o campo do que foi equipado: `newCharacterId`, `newEmote`, `newWeapon`, `newAvatar` ou `newBackpack`.
 
-Erros comuns: `INVALID_SLOT`, `OUTFIT_ALREADY_SET` (já está equipado), `OUTFIT_REJECTED`, `CHARACTER_REJECTED`, `EMOTE_REJECTED`, `WEAPON_REJECTED`, `AVATAR_REJECTED` e `BACKPACK_REJECTED` — geralmente porque a conta não tem o item.
+Erros comuns: `INVALID_SLOT`, `OUTFIT_ALREADY_SET` (já está equipado) e os `*_REJECTED` de cada rota, geralmente porque a conta não tem o item.
 
 ---
 
-### **23. Enviar conta para análise**
+### **22. Enviar conta para análise**
 
 > **Envia a conta autenticada para análise no servidor do jogo.**
 
@@ -1081,8 +908,6 @@ GET /GetSuspect?access_token=ACCESS123&time=perm
 | Parâmetro | Tipo | Obrigatório | Descrição |
 | --- | --- | --- | --- |
 | `time` | `string` | Não | Duração da análise. Hoje só `perm` está disponível |
-
-**Resposta:**
 
 ```json
 {
@@ -1113,118 +938,57 @@ GET /GetSuspect?access_token=ACCESS123&time=perm
 }
 ```
 
-**Parâmetros e validação**
-
 | Código | Quando acontece |
 | --- | --- |
 | `MISSING_PARAMETERS` | Faltou um parâmetro obrigatório |
-| `INVALID_UID` | UID não é um número positivo |
+| `INVALID_UID` / `INVALID_CLAN` / `INVALID_ITEM` / `INVALID_FRIEND` | ID inválido |
 | `INVALID_REGION` | Região inválida ou não suportada |
-| `INVALID_CLAN` | ID da guilda inválido |
-| `INVALID_ITEM` | ID do item inválido |
-| `INVALID_FORMAT` | Formato de imagem não suportado |
 | `INVALID_QUERY` | Busca vazia ou com mais de 64 caracteres |
-| `INVALID_FRIEND` | ID do amigo inválido |
-| `INVALID_SLOT` | Slot do visual inválido |
-| `INVALID_DURATION` | Duração inválida no `/GetSuspect` |
+| `INVALID_FORMAT` | Formato de imagem não suportado |
+| `INVALID_SLOT` / `INVALID_DURATION` | Slot do visual ou duração inválida |
 | `METHOD_INVALID` | Método HTTP errado, use `GET` |
-
-**Autenticação e token**
-
-| Código | Quando acontece |
-| --- | --- |
-| `MISSING_AUTH` | Nenhuma autenticação foi enviada |
-| `INCOMPLETE_AUTH` | Conta guest incompleta, envie `uid` e `password` |
+| `MISSING_AUTH` / `INCOMPLETE_AUTH` | Autenticação ausente ou conta guest incompleta |
 | `INVALID_AUTH` | Mais de uma forma de autenticação ao mesmo tempo |
 | `JWT_IN_ACCESS_TOKEN` | JWT enviado em `access_token`, use `jwt_token` |
-| `AUTH_FAILED` | A conta não autenticou |
-| `MAJORLOGIN_FAILED` | O jogo recusou o login da conta |
+| `AUTH_FAILED` / `MAJORLOGIN_FAILED` | A conta não autenticou / o jogo recusou o login |
 | `MAJORLOGIN_ERROR` | Conta banida ou inexistente |
-| `INVALID_TOKEN` | Não deu para ler os dados do token |
-| `TOKEN_EXPIRED` | Token expirado, gere um novo |
-| `INSPECTOKEN_ERROR` | Não deu para inspecionar o access token |
-| `EAT_CONVERT` | Não deu para converter o token EAT |
-| `TOKEN_SOURCE_MISSING` | Nenhuma fonte enviada no `/GetToken` |
-| `TOKEN_SOURCE_CONFLICT` | Mais de uma fonte enviada no `/GetToken` |
+| `INVALID_TOKEN` / `TOKEN_EXPIRED` | Token ilegível ou expirado |
+| `INSPECTOKEN_ERROR` / `EAT_CONVERT` | Falha ao inspecionar ou converter o token |
+| `TOKEN_SOURCE_MISSING` / `TOKEN_SOURCE_CONFLICT` | Nenhuma ou mais de uma fonte no `/GetToken` |
 | `JWT_UNREADABLE` | Não deu para ler o JWT |
-| `REVOKE_FAILED` | Não deu para revogar o access token |
-| `REVOKE_INVALID_TOKEN` | Access token já inválido, expirado ou revogado |
-
-**Consulta pública**
-
-| Código | Quando acontece |
-| --- | --- |
-| `PLAYER_NOTFOUND` | Jogador não encontrado na região |
-| `CLAN_NOTFOUND` | Guilda não encontrada |
-| `SEARCH_NO_PLAYERS` | Nenhum jogador com esse nick na região |
-| `SEARCH_NO_CLANS` | Nenhuma guilda com esse nome na região |
-| `SEARCH_FAILED` | A busca não completou |
-| `CLAN_INFO` | Não deu para buscar os detalhes da guilda |
-| `ITEM_NOTFOUND` | Item não encontrado |
-| `ITEM_IMAGE` | Imagem do item não encontrada |
-| `ITEM_UNAVAILABLE` | Item ainda não disponível |
+| `REVOKE_FAILED` / `REVOKE_INVALID_TOKEN` | Falha ao revogar, ou token já inválido |
+| `PLAYER_NOTFOUND` / `CLAN_NOTFOUND` | Jogador ou guilda não encontrada na região |
+| `SEARCH_NO_PLAYERS` / `SEARCH_NO_CLANS` | Nenhum resultado para a busca |
+| `SEARCH_FAILED` / `CLAN_INFO` | Busca ou detalhes da guilda não completaram |
+| `ITEM_NOTFOUND` / `ITEM_IMAGE` / `ITEM_UNAVAILABLE` | Item ou imagem dele indisponível |
 | `BANNER_NOTFOUND` | Banner ainda não cadastrado |
-| `ACCOUNTS_EMPTY` | Sem contas bot disponíveis na região |
-| `TOKEN_UNAVAILABLE` | Sem token válido para a região no momento |
+| `ACCOUNTS_EMPTY` / `TOKEN_UNAVAILABLE` | Sem conta bot ou token válido na região |
 | `REGION_UNAVAILABLE` | Região indisponível no momento |
 | `RATE_LIMITED` | Muitas requisições para a região, espere um pouco |
 | `NETWORK_ERROR` | Não conseguiu alcançar o servidor do jogo |
-
-**Imagens geradas**
-
-| Código | Quando acontece |
-| --- | --- |
-| `CLOTHES_NOTFOUND` | Imagem do visual não encontrada ou expirada |
-| `CLOTHES_RENDER` | Não deu para gerar a imagem do visual |
-| `CLOTHES_UNAVAILABLE` | Visual indisponível para esse jogador |
-| `CLOTHES_IMAGE` | Link do visual inválido |
-| `PROFILE_NOTFOUND` | Cartão não encontrado ou expirado |
-| `PROFILE_RENDER` | Não deu para gerar o cartão |
-| `PROFILE_UNAVAILABLE` | Cartão indisponível para esse jogador |
-| `PROFILE_IMAGE` | Link do cartão inválido |
+| `CLOTHES_NOTFOUND` / `PROFILE_NOTFOUND` | Imagem não encontrada ou expirada |
+| `CLOTHES_RENDER` / `PROFILE_RENDER` | Não deu para gerar a imagem |
+| `CLOTHES_UNAVAILABLE` / `PROFILE_UNAVAILABLE` | Imagem indisponível para esse jogador |
+| `CLOTHES_IMAGE` / `PROFILE_IMAGE` | Link de imagem inválido |
 | `CHARACTER_UNAVAILABLE` | Personagem ainda sem template de imagem |
-
-**Amigos e guilda**
-
-| Código | Quando acontece |
-| --- | --- |
 | `FRIEND_SELF` | Tentou a ação na própria conta |
-| `FRIEND_ALREADY` | Já são amigos |
-| `FRIEND_NOT_FRIEND` | Não são amigos |
+| `FRIEND_ALREADY` / `FRIEND_NOT_FRIEND` | Já são amigos / não são amigos |
 | `FRIEND_NO_REQUEST` | Não há pedido pendente desse jogador |
 | `FRIEND_LIST_FULL` | Lista de amigos cheia |
-| `FRIEND_REJECTED` | O jogo recusou a ação de amizade |
-| `FRIEND_LIST_FAILED` | Não deu para ler a lista de amigos |
+| `FRIEND_REJECTED` / `FRIEND_LIST_FAILED` | O jogo recusou a ação ou a leitura da lista |
 | `CLAN_COOLDOWN` | Precisa esperar para trocar de guilda |
-| `CLAN_OTHER_CLAN` | A conta já está em outra guilda |
-| `CLAN_NOT_MEMBER` | A conta não é membro dessa guilda |
-| `CLAN_FULL` | Guilda sem vagas |
-| `CLAN_REQUIREMENTS` | Não cumpre o nível/rank mínimo da guilda |
-| `CLAN_REJECTED` | O jogo recusou a ação na guilda |
-| `CLAN_ACTION` | A ação na guilda falhou por restrição do jogo |
-
-**Conta, inventário e visual**
-
-| Código | Quando acontece |
-| --- | --- |
-| `WALLET_FAILED` | Não deu para ler a carteira |
-| `WALLET_NOT_FOUND` | Nenhuma carteira retornada para a conta |
-| `HISTORY_NOT_FOUND` | Nenhum histórico de login retornado |
-| `HISTORY_FAILED` | Não deu para ler o histórico de login |
-| `DUO_NOT_FOUND` | A conta não tem Duo Dinâmico |
-| `DUO_FAILED` | Não deu para ler o Duo Dinâmico |
-| `INVENTORY_FAILED` | Não deu para ler o inventário |
-| `INVENTORY_EMPTY` | Nenhum item retornado para a conta |
-| `OUTFIT_FAILED` | Não deu para ler o visual atual |
-| `OUTFIT_NOT_FOUND` | Nenhum visual retornado para a conta |
-| `OUTFIT_REJECTED` | O jogo recusou a troca de visual |
-| `OUTFIT_ALREADY_SET` | Item já equipado nesse slot |
+| `CLAN_OTHER_CLAN` / `CLAN_NOT_MEMBER` | Já está em outra guilda / não é membro dessa |
+| `CLAN_FULL` / `CLAN_REQUIREMENTS` | Guilda cheia / não cumpre nível ou rank mínimo |
+| `CLAN_REJECTED` / `CLAN_ACTION` | O jogo recusou a ação na guilda |
+| `WALLET_FAILED` / `WALLET_NOT_FOUND` | Não deu para ler a carteira |
+| `HISTORY_FAILED` / `HISTORY_NOT_FOUND` | Não deu para ler o histórico de logins |
+| `DUO_FAILED` / `DUO_NOT_FOUND` | Não deu para ler o duo, ou a conta não tem um |
+| `INVENTORY_FAILED` / `INVENTORY_EMPTY` | Não deu para ler o inventário |
+| `OUTFIT_FAILED` / `OUTFIT_NOT_FOUND` | Não deu para ler o visual atual |
+| `OUTFIT_REJECTED` / `OUTFIT_ALREADY_SET` | Troca recusada / item já equipado |
 | `OUTFIT_NO_CHARACTER` | Nenhum personagem encontrado, envie `CharId` |
-| `CHARACTER_REJECTED` | O jogo recusou a troca de personagem |
-| `EMOTE_REJECTED` | O jogo recusou o emote |
-| `WEAPON_REJECTED` | O jogo recusou a skin de arma |
-| `AVATAR_REJECTED` | O jogo recusou o avatar |
-| `BACKPACK_REJECTED` | O jogo recusou a skin de mochila |
+| `CHARACTER_REJECTED` / `EMOTE_REJECTED` / `WEAPON_REJECTED` | O jogo recusou a troca |
+| `AVATAR_REJECTED` / `BACKPACK_REJECTED` | O jogo recusou a troca |
 | `PAYLOAD_FAILED` | Não deu para enviar a conta para análise |
 
 ---
