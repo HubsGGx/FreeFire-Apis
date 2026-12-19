@@ -5,14 +5,14 @@
 > **API simples e direta de Free Fire em JSON: perfil completo, busca por nick e guilda, itens, imagens do visual e do cartão do jogador, amigos, guilda, carteira, tokens e inventário. Tudo por requisição `GET`, sem SDK.**
 
 ![API Online](https://img.shields.io/badge/API-Online-22c55e?style=for-the-badge)
-![Base URL](https://img.shields.io/badge/Base%20URL-apis.freefirelikes.com-2563eb?style=for-the-badge)
+![Base URL](https://img.shields.io/badge/Base%20URL-garenaow.freefirelikes.com-2563eb?style=for-the-badge)
 ![JSON](https://img.shields.io/badge/Format-JSON-f59e0b?style=for-the-badge)
 ![No Key](https://img.shields.io/badge/Auth-No%20Key-9333ea?style=for-the-badge)
 
 **Base URL**
 
 ```text
-https://apis.freefirelikes.com
+https://garenaow.freefirelikes.com
 ```
 
 </div>
@@ -49,19 +49,19 @@ flowchart LR
 ### **1. Perfil do jogador, já com as imagens**
 
 ```bash
-curl "https://apis.freefirelikes.com/GetPlayer?uid=9333120359&region=BR&images=true"
+curl "https://garenaow.freefirelikes.com/GetPlayer?uid=9333120359&region=BR&images=true"
 ```
 
 ### **2. Não sabe o UID? Busca pelo nick**
 
 ```bash
-curl "https://apis.freefirelikes.com/SearchPlayer?query=hubs&region=BR"
+curl "https://garenaow.freefirelikes.com/SearchPlayer?query=hubs&region=BR"
 ```
 
 ### **3. Nome e imagem de um item**
 
 ```bash
-curl "https://apis.freefirelikes.com/info-item?id=203000001"
+curl "https://garenaow.freefirelikes.com/info-item?id=203000001"
 ```
 
 > [!TIP]
@@ -122,14 +122,14 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
   "success": true,
   "result": {
     "clothesCard": {
-      "png": "https://apis.freefirelikes.com/clothes/MAC-jA1062dP.png",
-      "jpg": "https://apis.freefirelikes.com/clothes/MAC-jA1062dP.jpg",
-      "webp": "https://apis.freefirelikes.com/clothes/MAC-jA1062dP.webp"
+      "png": "https://garenaow.freefirelikes.com/clothes/MAC-jA1062dP.png",
+      "jpg": "https://garenaow.freefirelikes.com/clothes/MAC-jA1062dP.jpg",
+      "webp": "https://garenaow.freefirelikes.com/clothes/MAC-jA1062dP.webp"
     },
     "profileCard": {
-      "png": "https://apis.freefirelikes.com/profileCard/MAC-6o1eGEO9.png",
-      "jpg": "https://apis.freefirelikes.com/profileCard/MAC-6o1eGEO9.jpg",
-      "webp": "https://apis.freefirelikes.com/profileCard/MAC-6o1eGEO9.webp"
+      "png": "https://garenaow.freefirelikes.com/profileCard/MAC-6o1eGEO9.png",
+      "jpg": "https://garenaow.freefirelikes.com/profileCard/MAC-6o1eGEO9.jpg",
+      "webp": "https://garenaow.freefirelikes.com/profileCard/MAC-6o1eGEO9.webp"
     },
     "basicInfo": {
       "accountId": "9333120359",
@@ -162,8 +162,8 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
     "inventory": {
       "characterId": 101000011,
       "characterName": "Moco",
-      "characterImageOne": "https://apis.freefirelikes.com/GetOneDb?uid=101000011&format=jpg",
-      "characterImageTwo": "https://apis.freefirelikes.com/GetTwoDb?uid=101000011&format=jpg",
+      "characterImageOne": "https://garenaow.freefirelikes.com/GetOneDb?uid=101000011&format=jpg",
+      "characterImageTwo": "https://garenaow.freefirelikes.com/GetTwoDb?uid=101000011&format=jpg",
       "clothes": [
         {
           "title": "Singlet (White)",
@@ -171,8 +171,8 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
           "collection": "NONE",
           "rarity": "GREEN",
           "type": "Clothes",
-          "ImageOne": "https://apis.freefirelikes.com/GetOneDb?uid=203000001&format=jpg",
-          "ImageTwo": "https://apis.freefirelikes.com/GetTwoDb?uid=203000001&format=jpg"
+          "ImageOne": "https://garenaow.freefirelikes.com/GetOneDb?uid=203000001&format=jpg",
+          "ImageTwo": "https://garenaow.freefirelikes.com/GetTwoDb?uid=203000001&format=jpg"
         }
       ],
       "weaponSkinShows": [
@@ -386,8 +386,8 @@ GET /info-item?id=203000001
       "itemId": 203000001,
       "iconName": "Icon_avatar_vest_1",
       "titleTwo": "Singlet (White)",
-      "ImageOne": "https://apis.freefirelikes.com/GetOneDb?uid=203000001&format=jpg",
-      "ImageTwo": "https://apis.freefirelikes.com/GetTwoDb?uid=203000001&format=jpg"
+      "ImageOne": "https://garenaow.freefirelikes.com/GetOneDb?uid=203000001&format=jpg",
+      "ImageTwo": "https://garenaow.freefirelikes.com/GetTwoDb?uid=203000001&format=jpg"
     },
     "classification": {
       "type": "CLOTHES",
@@ -877,8 +877,8 @@ GET /GetInventory?access_token=ACCESS123&images=true
         "name": "Singlet (White)",
         "rarity": "GREEN",
         "collection": "NONE",
-        "ImageOne": "https://apis.freefirelikes.com/GetOneDb?uid=203000001&format=jpg",
-        "ImageTwo": "https://apis.freefirelikes.com/GetTwoDb?uid=203000001&format=jpg"
+        "ImageOne": "https://garenaow.freefirelikes.com/GetOneDb?uid=203000001&format=jpg",
+        "ImageTwo": "https://garenaow.freefirelikes.com/GetTwoDb?uid=203000001&format=jpg"
       }
     ]
   }
@@ -1107,7 +1107,7 @@ GET /GetSuspect?jwt_token=eyJ...&time=perm
 <summary><strong>Buscar pelo nick, pegar o perfil e mostrar a imagem do visual</strong></summary>
 
 ```js
-const BASE = "https://apis.freefirelikes.com";
+const BASE = "https://garenaow.freefirelikes.com";
 
 // 1. Busca o jogador pelo nick
 const search = await fetch(`${BASE}/SearchPlayer?query=hubs&region=BR`)
@@ -1134,6 +1134,6 @@ document.querySelector("#cartao").src = player.result.profileCard.png;
 
 <div align="center">
 
-> **apis.freefirelikes.com - perfil, busca, guilda, itens e imagens de Free Fire em JSON, numa requisição só.**
+> **garenaow.freefirelikes.com - perfil, busca, guilda, itens e imagens de Free Fire em JSON, numa requisição só.**
 
 </div>
