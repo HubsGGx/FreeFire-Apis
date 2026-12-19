@@ -371,6 +371,10 @@ GET /history-passe?uid=9333120359&region=BR
 GET /info-item?id=203000001
 ```
 
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | `string` | Sim | ID do item |
+
 **Resposta:**
 
 ```json
@@ -450,6 +454,10 @@ GET /profileCard/MAC-6o1eGEO9.png
 GET /GetMe?formatar=true
 ```
 
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `formatar` | `bool` | Não | Números e datas formatados |
+
 **Resposta:**
 
 ```json
@@ -525,6 +533,11 @@ GET /GetWallet?access_token=ACCESS123
 GET /GetWallet?jwt_token=eyJ...
 ```
 
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| autenticação | `string` | Sim | Uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token` |
+| `formatar` | `bool` | Não | Números e data formatados |
+
 **Resposta:**
 
 ```json
@@ -557,6 +570,11 @@ Aceita `formatar=true` para números e data formatados.
 ```http
 GET /GetHistoryLogin?access_token=ACCESS123
 ```
+
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| autenticação | `string` | Sim | Uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token` |
+| `formatar` | `bool` | Não | Data formatada e memória em MB |
 
 **Resposta:**
 
@@ -593,6 +611,11 @@ Aceita `formatar=true` (data formatada e memória como `"4.096 MB"`).
 GET /GetDynamicDuo?access_token=ACCESS123
 ```
 
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| autenticação | `string` | Sim | Uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token` |
+| `formatar` | `bool` | Não | Pontuação e data formatadas |
+
 **Resposta:**
 
 ```json
@@ -626,6 +649,10 @@ Aceita `formatar=true`. Conta sem duo retorna `DUO_NOT_FOUND`.
 ```http
 GET /GetFriendList?access_token=ACCESS123
 ```
+
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| autenticação | `string` | Sim | Uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token` |
 
 **Resposta:**
 
@@ -661,6 +688,11 @@ GET /RemoveFriend?id=123456789&access_token=ACCESS123
 GET /AcceptFriend?id=123456789&access_token=ACCESS123
 GET /RejectFriend?id=123456789&access_token=ACCESS123
 ```
+
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | `string` | Sim | ID da conta do outro jogador no jogo |
+| autenticação | `string` | Sim | Uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token` |
 
 | Rota | O que faz |
 |---|---|
@@ -705,6 +737,7 @@ GET /ClanQuit?clan=1234567890&access_token=ACCESS123
 | Parâmetro | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
 | `clan` | `string` | Sim | ID da guilda |
+| autenticação | `string` | Sim | Uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token` |
 
 **Resposta:**
 
@@ -821,6 +854,11 @@ Token já inválido ou revogado retorna `REVOKE_INVALID_TOKEN`. Aceita `formatar
 GET /GetInventory?access_token=ACCESS123&images=true
 ```
 
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| autenticação | `string` | Sim | Uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token` |
+| `images` | `bool` | Não | Detalha cada item com nome, raridade, coleção e imagem |
+
 **Resposta:**
 
 ```json
@@ -859,6 +897,11 @@ GET /GetInventory?access_token=ACCESS123&images=true
 ```http
 GET /GetOutfit?access_token=ACCESS123&images=true
 ```
+
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| autenticação | `string` | Sim | Uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token` |
+| `images` | `bool` | Não | Detalha personagem e peças com nome, raridade e imagem |
 
 **Resposta:**
 
@@ -911,6 +954,8 @@ GET /EquipBackpack?Id=905000001&access_token=ACCESS123
 | `/ChangeAvatar` | `NewAvatar` | ID do avatar |
 | `/EquipBackpack` | `Id` | ID da skin de mochila |
 
+Em todas essas rotas a autenticação é obrigatória, uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token`. Exemplo: `/ChangeOutfit?slot=top&NewId=203000001&uid=123456789&password=SENHA` ou `/EquipEmote?NewEmote=909000001&jwt_token=eyJ...`.
+
 Os parâmetros aceitam apelidos: `new_id`/`id` no lugar de `NewId`, `char_id`/`character_id` no lugar de `CharId`, e `id` no lugar de `NewCharacterId`, `NewEmote`, `NewWeapon` e `NewAvatar`.
 
 **Resposta:**
@@ -947,11 +992,14 @@ Erros comuns: `INVALID_SLOT`, `OUTFIT_ALREADY_SET` (já está equipado) e os `*_
 > **Envia a conta autenticada para análise no servidor do jogo.**
 
 ```http
+GET /GetSuspect?uid=123456789&password=SENHA&time=perm
 GET /GetSuspect?access_token=ACCESS123&time=perm
+GET /GetSuspect?jwt_token=eyJ...&time=perm
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
 |---|---|---|---|
+| autenticação | `string` | Sim | Uma forma só: `uid` + `password` da conta guest, `access_token` ou `jwt_token` |
 | `time` | `string` | Não | Duração da análise. Hoje só `perm` está disponível |
 
 **Resposta:**
