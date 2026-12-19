@@ -1,12 +1,21 @@
+<div align="center">
+
 # **Free Fire APIs**
 
-> **API simples e direta de Free Fire em JSON: perfil completo, busca por nick e guilda, itens, imagens prontas do visual e do cartão do jogador, amigos, guilda, carteira, tokens e inventário. Tudo por requisição `GET`, sem SDK.**
+> **API simples e direta de Free Fire em JSON: perfil completo, busca por nick e guilda, itens, imagens do visual e do cartão do jogador, amigos, guilda, carteira, tokens e inventário. Tudo por requisição `GET`, sem SDK.**
+
+![API Online](https://img.shields.io/badge/API-Online-22c55e?style=for-the-badge)
+![Base URL](https://img.shields.io/badge/Base%20URL-apis.freefirelikes.com-2563eb?style=for-the-badge)
+![JSON](https://img.shields.io/badge/Format-JSON-f59e0b?style=for-the-badge)
+![No Key](https://img.shields.io/badge/Auth-No%20Key-9333ea?style=for-the-badge)
 
 **Base URL**
 
-```
+```text
 https://apis.freefirelikes.com
 ```
+
+</div>
 
 ---
 
@@ -15,7 +24,7 @@ https://apis.freefirelikes.com
 > **Consulta pública não pede chave nem token. Rota da própria conta pede uma autenticação: `uid` + `password` da conta guest, `access_token` ou `jwt_token`, só uma por vez.**
 
 | Área | Endpoints |
-| --- | --- |
+|---|---|
 | Jogador | `/GetPlayer`, `/SearchPlayer`, `/history-passe` |
 | Guilda | `/SearchClan`, `/GetClan`, `/ClanJoin`, `/ClanQuit` |
 | Item e imagem | `/info-item`, `/items/<id>.png`, `/GetOneDb`, `/GetTwoDb`, `/clothes/<id>.png`, `/profileCard/<id>.png` |
@@ -39,19 +48,19 @@ flowchart LR
 
 ### **1. Perfil do jogador, já com as imagens**
 
-```
+```bash
 curl "https://apis.freefirelikes.com/GetPlayer?uid=9333120359&region=BR&images=true"
 ```
 
 ### **2. Não sabe o UID? Busca pelo nick**
 
-```
+```bash
 curl "https://apis.freefirelikes.com/SearchPlayer?query=hubs&region=BR"
 ```
 
 ### **3. Nome e imagem de um item**
 
-```
+```bash
 curl "https://apis.freefirelikes.com/info-item?id=203000001"
 ```
 
@@ -63,7 +72,7 @@ curl "https://apis.freefirelikes.com/info-item?id=203000001"
 ## **Convenções**
 
 | Parâmetro | Tipo | Descrição |
-| --- | --- | --- |
+|---|---|---|
 | `formatar` | `bool` | `true` devolve números com ponto (`1.234.567`), datas em `dd/mm/aaaa às hh:mm:ss` e ranks pelo nome. Sem ele, vem número cru e timestamp |
 | `images` | `bool` | Inclui as imagens/links de imagem na resposta, nas rotas que aceitam |
 | `forceRefresh` | `bool` | Só no `/GetPlayer`: ignora o cache e busca o perfil de novo |
@@ -73,7 +82,7 @@ Os nomes dos parâmetros não diferenciam maiúsculas de minúsculas. Valores bo
 **Autenticação da conta:** as rotas da própria conta aceitam **uma** destas formas:
 
 | Forma | Parâmetros | Descrição |
-| --- | --- | --- |
+|---|---|---|
 | Conta guest | `uid` + `password` | UID e senha da credencial guest |
 | Access token | `access_token` | Access token da conta. Também aceita link EAT |
 | JWT | `jwt_token` | JWT do jogo já gerado |
@@ -94,12 +103,12 @@ Toda rota JSON segue o mesmo padrão: `success` e `result` no sucesso; `success:
 
 > **Perfil completo pelo UID: dados básicos, ranks, guilda, capitão, pet, social, inventário do visual e, com `images=true`, as imagens prontas do visual e do cartão.**
 
-```
+```http
 GET /GetPlayer?uid=9333120359&region=BR&images=true
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `uid` | `string` | Sim | ID da conta no jogo |
 | `region` | `string` | Sim | Região da conta, ex: `BR` |
 | `images` | `bool` | Não | Inclui `clothesCard`, `profileCard` e o inventário detalhado com imagens |
@@ -175,7 +184,7 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
 ```
 
 | Bloco | Descrição |
-| --- | --- |
+|---|---|
 | `clothesCard` / `profileCard` | Links das imagens geradas, só com `images=true` |
 | `basicInfo` | Nick, nível, EXP, região, ranks BR/CS, pontos, likes, banner, avatar e datas |
 | `clanBasicInfo` / `captainBasicInfo` | Guilda do jogador e capitão dela, quando houver |
@@ -193,15 +202,17 @@ No `basicInfo` também vêm calculados `brPointsToNextRank` e `csPointsToNextRan
 
 > **Busca contas pelo nome e devolve UID, nível, EXP, likes, banner, avatar e guilda de cada resultado.**
 
-```
+```http
 GET /SearchPlayer?query=hubs&region=BR
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `query` | `string` | Sim | Nick ou parte dele, até 64 caracteres |
 | `region` | `string` | Sim | Região da busca |
 | `formatar` | `bool` | Não | Números e datas formatados |
+
+**Resposta:**
 
 ```json
 {
@@ -233,15 +244,17 @@ GET /SearchPlayer?query=hubs&region=BR
 
 > **Busca guildas pelo nome: nível, slogan, capitão, membros, capacidade, pontos de atividade e requisitos.**
 
-```
+```http
 GET /SearchClan?query=hubs&region=BR
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `query` | `string` | Sim | Nome ou parte dele, até 64 caracteres |
 | `region` | `string` | Sim | Região da busca |
 | `formatar` | `bool` | Não | Números e datas formatados |
+
+**Resposta:**
 
 ```json
 {
@@ -273,15 +286,17 @@ GET /SearchClan?query=hubs&region=BR
 
 > **Dados completos de uma guilda pelo ID: membros, online, pontos de atividade e requisitos de entrada.**
 
-```
+```http
 GET /GetClan?uid=1234567890&region=BR
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `uid` | `string` | Sim | ID da guilda |
 | `region` | `string` | Sim | Região da guilda |
 | `formatar` | `bool` | Não | Números, datas e ranks mínimos pelo nome |
+
+**Resposta:**
 
 ```json
 {
@@ -312,14 +327,16 @@ GET /GetClan?uid=1234567890&region=BR
 
 > **Todos os passes do jogador, do primeiro até o atual: nível alcançado em cada um e se ele tinha o passe elite.**
 
-```
+```http
 GET /history-passe?uid=9333120359&region=BR
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `uid` | `string` | Sim | ID da conta no jogo |
 | `region` | `string` | Sim | Região da conta |
+
+**Resposta:**
 
 ```json
 {
@@ -350,9 +367,11 @@ GET /history-passe?uid=9333120359&region=BR
 
 > **Nome, tipo, coleção, raridade e links de imagem de qualquer item pelo ID.**
 
-```
+```http
 GET /info-item?id=203000001
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -383,20 +402,20 @@ GET /info-item?id=203000001
 
 > **A imagem do item direto, no formato que você pedir. São dois bancos independentes: se um não tiver o item, tente o outro.**
 
-```
+```http
 GET /items/203000001.png
 GET /GetOneDb?uid=203000001&format=png
 GET /GetTwoDb?uid=203000001&format=webp
 ```
 
 | Rota | Descrição |
-| --- | --- |
+|---|---|
 | `/items/<id>.png` | PNG direto do item, banco 1. `/image/<id>.png` redireciona para cá |
 | `/GetOneDb` | Imagem do banco 1, no formato pedido |
 | `/GetTwoDb` | Imagem do banco 2, no formato pedido |
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `uid` ou `id` | `string` | Sim | ID do item |
 | `format` ou `formato` | `string` | Não | `jpg` (padrão), `jpeg`, `png`, `webp`, `bmp`, `gif` ou `tiff` |
 
@@ -409,7 +428,7 @@ GET /GetTwoDb?uid=203000001&format=webp
 
 > **As imagens geradas pelo `/GetPlayer?images=true`: o visual completo do personagem com cada peça destacada, e o cartão com avatar, banner, nick, guilda e nível.**
 
-```
+```http
 GET /clothes/MAC-jA1062dP.png
 GET /profileCard/MAC-6o1eGEO9.png
 ```
@@ -427,9 +446,11 @@ GET /profileCard/MAC-6o1eGEO9.png
 
 > **Estatísticas das requisições feitas nesta sessão: total, sucesso, latência e últimas rotas chamadas.**
 
-```
+```http
 GET /GetMe?formatar=true
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -466,9 +487,11 @@ GET /GetMe?formatar=true
 
 > **Quantas contas bot existem em cada região, quantas estão disponíveis e quantas caíram.**
 
-```
+```http
 GET /GetBots
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -496,11 +519,13 @@ Em `Accounts`, o primeiro número é o limite de contas ativas da região e os s
 
 > **Moedas, diamantes, diamantes Gop, total de recargas e nível pago.**
 
-```
+```http
 GET /GetWallet?uid=123456789&password=SENHA
 GET /GetWallet?access_token=ACCESS123
 GET /GetWallet?jwt_token=eyJ...
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -529,9 +554,11 @@ Aceita `formatar=true` para números e data formatados.
 
 > **Últimos logins da conta: data, aparelho, arquitetura e memória.**
 
-```
+```http
 GET /GetHistoryLogin?access_token=ACCESS123
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -562,9 +589,11 @@ Aceita `formatar=true` (data formatada e memória como `"4.096 MB"`).
 
 > **Parceiro de Duo Dinâmico da conta: nome, nível do duo, pontuação e dias ativos. `/DynamicDuo` é o mesmo endpoint.**
 
-```
+```http
 GET /GetDynamicDuo?access_token=ACCESS123
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -594,9 +623,11 @@ Aceita `formatar=true`. Conta sem duo retorna `DUO_NOT_FOUND`.
 
 > **Todos os amigos da conta, com nome, nível e região.**
 
-```
+```http
 GET /GetFriendList?access_token=ACCESS123
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -624,7 +655,7 @@ GET /GetFriendList?access_token=ACCESS123
 
 > **Enviar, remover, aceitar e recusar amizade. O `id` é o ID da conta do outro jogador no jogo.**
 
-```
+```http
 GET /AddingFriend?id=123456789&access_token=ACCESS123
 GET /RemoveFriend?id=123456789&access_token=ACCESS123
 GET /AcceptFriend?id=123456789&access_token=ACCESS123
@@ -632,11 +663,13 @@ GET /RejectFriend?id=123456789&access_token=ACCESS123
 ```
 
 | Rota | O que faz |
-| --- | --- |
+|---|---|
 | `/AddingFriend` | Envia pedido de amizade para o `id` |
 | `/RemoveFriend` | Remove o `id` da lista de amigos |
 | `/AcceptFriend` | Aceita o pedido pendente do `id` |
 | `/RejectFriend` | Recusa o pedido pendente do `id` |
+
+**Resposta:**
 
 ```json
 {
@@ -664,14 +697,16 @@ Erros comuns: `FRIEND_ALREADY` (já são amigos), `FRIEND_NOT_FRIEND` (não são
 
 > **Pede para entrar numa guilda ou sai dela, usando a conta autenticada.**
 
-```
+```http
 GET /ClanJoin?clan=1234567890&access_token=ACCESS123
 GET /ClanQuit?clan=1234567890&access_token=ACCESS123
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `clan` | `string` | Sim | ID da guilda |
+
+**Resposta:**
 
 ```json
 {
@@ -695,7 +730,7 @@ GET /ClanQuit?clan=1234567890&access_token=ACCESS123
 
 > **Gera ou converte o token da conta a partir de uma fonte: access token, conta guest, JWT ou EAT. Devolve JWT, access token, open ID e os prazos.**
 
-```
+```http
 GET /GetToken?access_token=ACCESS123
 GET /GetToken?uid=123456789&password=SENHA
 GET /GetToken?jwt_token=eyJ...
@@ -703,7 +738,7 @@ GET /GetToken?eat=https://...eat=...
 ```
 
 | Parâmetro | Descrição |
-| --- | --- |
+|---|---|
 | `access_token` | Converte o access token em JWT |
 | `uid` + `password` | Loga na conta guest e gera os tokens |
 | `jwt_token` | Lê os dados de um JWT já existente |
@@ -712,6 +747,8 @@ GET /GetToken?eat=https://...eat=...
 
 > [!WARNING]
 > Envie **só uma** fonte por vez. Nenhuma fonte retorna `TOKEN_SOURCE_MISSING`; mais de uma retorna `TOKEN_SOURCE_CONFLICT`.
+
+**Resposta:**
 
 ```json
 {
@@ -750,9 +787,11 @@ GET /GetToken?eat=https://...eat=...
 
 > **Desloga e revoga um access token. Depois disso ele não funciona mais.**
 
-```
+```http
 GET /RevokeToken?access_token=ACCESS123
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -778,9 +817,11 @@ Token já inválido ou revogado retorna `REVOKE_INVALID_TOKEN`. Aceita `formatar
 
 > **Todos os itens que a conta possui, agrupados por tipo. Com `images=true`, cada item vem com nome, raridade, coleção e imagem.**
 
-```
+```http
 GET /GetInventory?access_token=ACCESS123&images=true
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -815,9 +856,11 @@ GET /GetInventory?access_token=ACCESS123&images=true
 
 > **O que a conta está usando agora: personagem e cada peça do visual, por slot.**
 
-```
+```http
 GET /GetOutfit?access_token=ACCESS123&images=true
 ```
+
+**Resposta:**
 
 ```json
 {
@@ -850,7 +893,7 @@ Os slots são `head`, `shoe`, `bottom`, `top` e `facepaint`. `character` e `outf
 
 > **Troca peça do visual, personagem, emote, skin de arma, avatar e mochila da conta autenticada. A conta precisa ter o item.**
 
-```
+```http
 GET /ChangeOutfit?slot=top&NewId=203000001&access_token=ACCESS123
 GET /ChangeCharacter?NewCharacterId=101000011&access_token=ACCESS123
 GET /EquipEmote?NewEmote=909000001&access_token=ACCESS123
@@ -860,7 +903,7 @@ GET /EquipBackpack?Id=905000001&access_token=ACCESS123
 ```
 
 | Rota | Parâmetro | Descrição |
-| --- | --- | --- |
+|---|---|---|
 | `/ChangeOutfit` | `slot` + `NewId` | Slot (`head`, `shoe`, `bottom`, `top`, `facepaint`) e ID da nova peça. `CharId` opcional, para forçar o personagem |
 | `/ChangeCharacter` | `NewCharacterId` | ID do novo personagem. O visual atual é mantido |
 | `/EquipEmote` | `NewEmote` | ID do emote |
@@ -869,6 +912,8 @@ GET /EquipBackpack?Id=905000001&access_token=ACCESS123
 | `/EquipBackpack` | `Id` | ID da skin de mochila |
 
 Os parâmetros aceitam apelidos: `new_id`/`id` no lugar de `NewId`, `char_id`/`character_id` no lugar de `CharId`, e `id` no lugar de `NewCharacterId`, `NewEmote`, `NewWeapon` e `NewAvatar`.
+
+**Resposta:**
 
 ```json
 {
@@ -901,13 +946,15 @@ Erros comuns: `INVALID_SLOT`, `OUTFIT_ALREADY_SET` (já está equipado) e os `*_
 
 > **Envia a conta autenticada para análise no servidor do jogo.**
 
-```
+```http
 GET /GetSuspect?access_token=ACCESS123&time=perm
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `time` | `string` | Não | Duração da análise. Hoje só `perm` está disponível |
+
+**Resposta:**
 
 ```json
 {
@@ -939,7 +986,7 @@ GET /GetSuspect?access_token=ACCESS123&time=perm
 ```
 
 | Código | Quando acontece |
-| --- | --- |
+|---|---|
 | `MISSING_PARAMETERS` | Faltou um parâmetro obrigatório |
 | `INVALID_UID` / `INVALID_CLAN` / `INVALID_ITEM` / `INVALID_FRIEND` | ID inválido |
 | `INVALID_REGION` | Região inválida ou não suportada |
@@ -1008,7 +1055,8 @@ GET /GetSuspect?access_token=ACCESS123&time=perm
 
 ## **Exemplo completo em JavaScript**
 
-**Buscar pelo nick, pegar o perfil e mostrar a imagem do visual**
+<details>
+<summary><strong>Buscar pelo nick, pegar o perfil e mostrar a imagem do visual</strong></summary>
 
 ```js
 const BASE = "https://apis.freefirelikes.com";
@@ -1032,6 +1080,12 @@ document.querySelector("#visual").src = player.result.clothesCard.png;
 document.querySelector("#cartao").src = player.result.profileCard.png;
 ```
 
+</details>
+
 ---
 
+<div align="center">
+
 > **apis.freefirelikes.com - perfil, busca, guilda, itens e imagens de Free Fire em JSON, numa requisição só.**
+
+</div>
