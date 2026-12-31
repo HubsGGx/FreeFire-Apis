@@ -2,7 +2,7 @@
 
 # **Free Fire APIs**
 
-> **API simples e direta de Free Fire em JSON: perfil completo, check ban pelo UID, busca por nick e guilda, itens, imagens do visual e do cartão do jogador, amigos, guilda, carteira, tokens e inventário. Tudo por requisição `GET`, sem SDK.**
+> **API simples e direta de Free Fire em JSON: perfil completo, check ban e nível Prime pelo UID, busca por nick e guilda, itens, imagens do visual e do cartão do jogador, amigos, guilda, carteira, tokens e inventário. Tudo por requisição `GET`, sem SDK.**
 
 ![API Online](https://img.shields.io/badge/API-Online-22c55e?style=for-the-badge)
 ![Base URL](https://img.shields.io/badge/Base%20URL-booyah.raizoku.com-2563eb?style=for-the-badge)
@@ -25,7 +25,7 @@ https://booyah.raizoku.com
 
 | Área | Endpoints |
 |---|---|
-| Jogador | `/GetPlayer`, `/CheckBan`, `/SearchPlayer`, `/history-passe` |
+| Jogador | `/GetPlayer`, `/CheckBan`, `/GetPrime`, `/SearchPlayer`, `/GetPassHistory` |
 | Guilda | `/SearchClan`, `/GetClan`, `/ClanJoin`, `/ClanQuit` |
 | Item e imagem | `/info-item`, `/items/<id>.png`, `/GetOneDb`, `/GetTwoDb`, `/clothes/<id>.png`, `/profileCard/<id>.png` |
 | Conta | `/GetWallet`, `/GetHistoryLogin`, `/GetDynamicDuo`, `/GetToken`, `/RevokeToken`, `/GetSuspect` |
@@ -68,6 +68,12 @@ curl "https://booyah.raizoku.com/info-item?id=203000001"
 
 ```bash
 curl "https://booyah.raizoku.com/CheckBan?uid=345944084&region=BR&formatar=true"
+```
+
+### **5. Nível Prime pelo UID**
+
+```bash
+curl "https://booyah.raizoku.com/GetPrime?uid=345944084&region=BR"
 ```
 
 > [!TIP]
@@ -259,7 +265,93 @@ GET /CheckBan?uid=345944084&region=BR&formatar=true
 
 ---
 
-### **3. Buscar jogador pelo nick**
+### **3. Nível Prime pelo UID**
+
+> **Nível Prime da conta pelo UID: diamantes e custo estimado para atingir o nível, descrição, recompensas já desbloqueadas e o que falta para o próximo nível.**
+
+```http
+GET /GetPrime?uid=345944084&region=BR
+```
+
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `uid` | `string` | Sim | ID da conta no jogo |
+| `region` | `string` | Sim | Região da conta, ex: `BR` |
+| `formatar` | `bool` | Não | Diamantes com ponto e custo em `R$` formatado, ex: `120.000` e `R$ 3.764,74` |
+
+**Resposta (conta Prime):**
+
+```json
+{
+  "success": true,
+  "result": {
+    "basicInfo": {
+      "accountId": "345944084",
+      "accountName": "ҳ̸lixingㅤxit",
+      "accountLevel": 72,
+      "accountRegion": "BR",
+      "primeLevel": 7
+    },
+    "primeInfo": {
+      "isPrime": true,
+      "isMaxLevel": false,
+      "diamondsRequired": 120000,
+      "estimatedCostBRL": 3764.74,
+      "description": "O Prime nível 7 desbloqueia acesso antecipado a conteúdos e a exclusiva Loja Prime, com itens raros e limitados.",
+      "rewardsUnlocked": [
+        { "primeLevel": 1, "rewards": ["Avatar e Banner: Iniciante do Prime", "Placar de Destaque", "Símbolo Prime 1"] },
+        { "primeLevel": 2, "rewards": ["Presentes", "Lista de Bloqueios Ampliada", "Símbolo Prime 2"] },
+        { "primeLevel": 3, "rewards": ["Parede de Gel – Honra do Prime", "Espaço Extra de Traje", "Símbolo Prime 3"] },
+        { "primeLevel": 4, "rewards": ["Emote: Fala Mais Alto", "+100 Vagas para Amigos", "Avatar e Banner: Avançado do Prime", "Símbolo Prime 4"] },
+        { "primeLevel": 5, "rewards": ["Apelido Colorido", "Convite Prime", "Símbolo Prime 5"] },
+        { "primeLevel": 6, "rewards": ["Animação do Perfil Prime", "Perfil Prime", "Símbolo Prime 6"] },
+        { "primeLevel": 7, "rewards": ["Acesso Antecipado", "Loja Prime", "Avatar e Banner: Máximo do Prime", "Símbolo Prime 7"] }
+      ],
+      "nextLevel": {
+        "primeLevel": 8,
+        "diamondsRequired": 200000,
+        "additionalDiamonds": 80000,
+        "estimatedAdditionalCostBRL": 2498.89,
+        "rewards": ["Moldura de Avatar Prime", "Compartilhamento de Traje", "Emblema Prime", "Símbolo Prime 8"]
+      }
+    }
+  }
+}
+```
+
+**Resposta (conta sem Prime):**
+
+```json
+{
+  "success": true,
+  "result": {
+    "basicInfo": {
+      "accountId": "9333120359",
+      "accountName": "hubs_field",
+      "accountLevel": 9,
+      "accountRegion": "BR",
+      "primeLevel": 0
+    },
+    "primeInfo": {
+      "isPrime": false,
+      "nextLevel": {
+        "primeLevel": 1,
+        "diamondsRequired": 100,
+        "additionalDiamonds": 100,
+        "estimatedAdditionalCostBRL": 4.49,
+        "rewards": ["Avatar e Banner: Iniciante do Prime", "Placar de Destaque", "Símbolo Prime 1"]
+      }
+    }
+  }
+}
+```
+
+> [!NOTE]
+> `diamondsRequired` e `estimatedCostBRL` são o total acumulado para atingir o nível atual. `additionalDiamonds` e `estimatedAdditionalCostBRL` são a diferença entre o patamar atual e o próximo. No Prime 8, `isMaxLevel` vem `true` e o bloco `nextLevel` não aparece. UID que não existe na região retorna `PLAYER_NOTFOUND`, igual ao `/GetPlayer`.
+
+---
+
+### **4. Buscar jogador pelo nick**
 
 > **Busca contas pelo nome e devolve UID, nível, EXP, likes, banner, avatar e guilda de cada resultado.**
 
@@ -301,7 +393,7 @@ GET /SearchPlayer?query=hubs&region=BR
 
 ---
 
-### **4. Buscar guilda pelo nome**
+### **5. Buscar guilda pelo nome**
 
 > **Busca guildas pelo nome: nível, slogan, capitão, membros, capacidade, pontos de atividade e requisitos.**
 
@@ -343,7 +435,7 @@ GET /SearchClan?query=hubs&region=BR
 
 ---
 
-### **5. Detalhes da guilda**
+### **6. Detalhes da guilda**
 
 > **Dados completos de uma guilda pelo ID: membros, online, pontos de atividade e requisitos de entrada.**
 
@@ -384,12 +476,12 @@ GET /GetClan?uid=1234567890&region=BR
 
 ---
 
-### **6. Histórico de passes**
+### **7. Histórico de passes**
 
 > **Todos os passes do jogador, do primeiro até o atual: nível alcançado em cada um e se ele tinha o passe elite.**
 
 ```http
-GET /history-passe?uid=9333120359&region=BR
+GET /GetPassHistory?uid=9333120359&region=BR
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
@@ -424,7 +516,7 @@ GET /history-passe?uid=9333120359&region=BR
 
 ---
 
-### **7. Informações do item**
+### **8. Informações do item**
 
 > **Nome, tipo, coleção, raridade e links de imagem de qualquer item pelo ID.**
 
@@ -463,7 +555,7 @@ GET /info-item?id=203000001
 
 ---
 
-### **8. Imagens de item**
+### **9. Imagens de item**
 
 > **A imagem do item direto, no formato que você pedir. São dois bancos independentes: se um não tiver o item, tente o outro.**
 
@@ -489,7 +581,7 @@ GET /GetTwoDb?uid=203000001&format=webp
 
 ---
 
-### **9. Imagem do visual e cartão do jogador**
+### **10. Imagem do visual e cartão do jogador**
 
 > **As imagens geradas pelo `/GetPlayer?images=true`: o visual completo do personagem com cada peça destacada, e o cartão com avatar, banner, nick, guilda e nível.**
 
@@ -507,7 +599,7 @@ GET /profileCard/MAC-6o1eGEO9.png
 
 ---
 
-### **10. Status do serviço**
+### **11. Status do serviço**
 
 > **Versão do jogo atendida, desenvolvedores e estatísticas gerais do serviço: requisições do dia, total, tempo médio de resposta e uptime.**
 
@@ -537,7 +629,7 @@ GET /
 
 ---
 
-### **11. Suas estatísticas**
+### **12. Suas estatísticas**
 
 > **Estatísticas das requisições feitas nesta sessão: total, sucesso, latência e últimas rotas chamadas.**
 
@@ -582,7 +674,7 @@ GET /GetMe?formatar=true
 
 ---
 
-### **12. Contas bot por região**
+### **13. Contas bot por região**
 
 > **Quantas contas bot existem em cada região, quantas estão disponíveis e quantas caíram.**
 
@@ -614,7 +706,7 @@ Em `Accounts`, o primeiro número é o limite de contas ativas da região e os s
 
 ---
 
-### **13. Carteira da conta**
+### **14. Carteira da conta**
 
 > **Moedas, diamantes, diamantes Gop, total de recargas e nível pago.**
 
@@ -654,7 +746,7 @@ Aceita `formatar=true` para números e data formatados.
 
 ---
 
-### **14. Histórico de logins**
+### **15. Histórico de logins**
 
 > **Últimos logins da conta: data, aparelho, arquitetura e memória.**
 
@@ -696,7 +788,7 @@ Aceita `formatar=true` (data formatada e memória como `"4.096 MB"`).
 
 ---
 
-### **15. Duo Dinâmico**
+### **16. Duo Dinâmico**
 
 > **Parceiro de Duo Dinâmico da conta: nome, nível do duo, pontuação e dias ativos. `/DynamicDuo` é o mesmo endpoint.**
 
@@ -737,7 +829,7 @@ Aceita `formatar=true`. Conta sem duo retorna `DUO_NOT_FOUND`.
 
 ---
 
-### **16. Lista de amigos**
+### **17. Lista de amigos**
 
 > **Todos os amigos da conta, com nome, nível e região.**
 
@@ -775,7 +867,7 @@ GET /GetFriendList?jwt_token=eyJ...
 
 ---
 
-### **17. Ações de amizade**
+### **18. Ações de amizade**
 
 > **Enviar, remover, aceitar e recusar amizade. O `id` é o ID da conta do outro jogador no jogo.**
 
@@ -824,7 +916,7 @@ Erros comuns: `FRIEND_ALREADY` (já são amigos), `FRIEND_NOT_FRIEND` (não são
 
 ---
 
-### **18. Entrar e sair de guilda**
+### **19. Entrar e sair de guilda**
 
 > **Pede para entrar numa guilda ou sai dela, usando a conta autenticada.**
 
@@ -860,7 +952,7 @@ GET /ClanQuit?clan=1234567890&access_token=ACCESS123
 
 ---
 
-### **19. Gerar token**
+### **20. Gerar token**
 
 > **Gera ou converte o token da conta a partir de uma fonte: access token, conta guest, JWT ou EAT. Devolve JWT, access token, open ID e os prazos.**
 
@@ -917,7 +1009,7 @@ GET /GetToken?eat=https://...eat=...
 
 ---
 
-### **20. Revogar token**
+### **21. Revogar token**
 
 > **Desloga e revoga um access token. Depois disso ele não funciona mais.**
 
@@ -947,7 +1039,7 @@ Token já inválido ou revogado retorna `REVOKE_INVALID_TOKEN`. Aceita `formatar
 
 ---
 
-### **21. Inventário da conta**
+### **22. Inventário da conta**
 
 > **Todos os itens que a conta possui, agrupados por tipo. Com `images=true`, cada item vem com nome, raridade, coleção e imagem.**
 
@@ -993,7 +1085,7 @@ GET /GetInventory?jwt_token=eyJ...&images=true
 
 ---
 
-### **22. Visual equipado**
+### **23. Visual equipado**
 
 > **O que a conta está usando agora: personagem e cada peça do visual, por slot.**
 
@@ -1037,7 +1129,7 @@ Os slots são `head`, `shoe`, `bottom`, `top` e `facepaint`. `character` e `outf
 
 ---
 
-### **23. Trocar o visual e equipamentos**
+### **24. Trocar o visual e equipamentos**
 
 > **Troca peça do visual, personagem, emote, skin de arma, avatar e mochila da conta autenticada. A conta precisa ter o item.**
 
@@ -1092,7 +1184,7 @@ Erros comuns: `INVALID_SLOT`, `OUTFIT_ALREADY_SET` (já está equipado) e os `*_
 
 ---
 
-### **24. Enviar conta para análise**
+### **25. Enviar conta para análise**
 
 > **Envia a conta autenticada para análise no servidor do jogo.**
 
@@ -1199,7 +1291,7 @@ GET /GetSuspect?jwt_token=eyJ...&time=perm
 > **Resumindo: consulta pública é livre, rota da conta pede uma autenticação só, e campo que não veio é campo que o jogo não retornou.**
 
 - **Tudo é `GET`** - parâmetros sempre na query string.
-- **Cache curto nas consultas** - perfil, busca e passes ficam 60 segundos em cache, detalhes da guilda 30 segundos. No `/GetPlayer`, `forceRefresh=true` fura o cache.
+- **Cache curto nas consultas** - perfil, Prime, busca e passes ficam 60 segundos em cache, detalhes da guilda 30 segundos. No `/GetPlayer`, `forceRefresh=true` fura o cache.
 - **Links de imagem expiram** - `clothes` e `profileCard` valem 7 dias. Expirou, gere de novo pelo `/GetPlayer?images=true`.
 - **Região importa** - perfil, busca e guilda são por região. UID certo na região errada retorna não encontrado.
 - **Rate limit é do jogo** - se a região tomar limite, a resposta é `RATE_LIMITED`. Espere um pouco e tente de novo.
@@ -1234,7 +1326,12 @@ const ban = await fetch(`${BASE}/CheckBan?uid=${uid}&region=BR&formatar=true`)
   .then((r) => r.json());
 console.log("Banido?", ban.result.banInfo.isBanned);
 
-// 4. Mostra a imagem do visual e o cartão
+// 4. Nível Prime do mesmo jogador
+const prime = await fetch(`${BASE}/GetPrime?uid=${uid}&region=BR`)
+  .then((r) => r.json());
+console.log("Prime:", prime.result.basicInfo.primeLevel);
+
+// 5. Mostra a imagem do visual e o cartão
 document.querySelector("#visual").src = player.result.clothesCard.png;
 document.querySelector("#cartao").src = player.result.profileCard.png;
 ```
