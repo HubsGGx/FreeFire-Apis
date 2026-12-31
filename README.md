@@ -2,17 +2,17 @@
 
 # **Free Fire APIs**
 
-> **API simples e direta de Free Fire em JSON: perfil completo, busca por nick e guilda, itens, imagens do visual e do cartão do jogador, amigos, guilda, carteira, tokens e inventário. Tudo por requisição `GET`, sem SDK.**
+> **API simples e direta de Free Fire em JSON: perfil completo, check ban pelo UID, busca por nick e guilda, itens, imagens do visual e do cartão do jogador, amigos, guilda, carteira, tokens e inventário. Tudo por requisição `GET`, sem SDK.**
 
 ![API Online](https://img.shields.io/badge/API-Online-22c55e?style=for-the-badge)
-![Base URL](https://img.shields.io/badge/Base%20URL-garenaow.freefirelikes.com-2563eb?style=for-the-badge)
+![Base URL](https://img.shields.io/badge/Base%20URL-booyah.raizoku.com-2563eb?style=for-the-badge)
 ![JSON](https://img.shields.io/badge/Format-JSON-f59e0b?style=for-the-badge)
 ![No Key](https://img.shields.io/badge/Auth-No%20Key-9333ea?style=for-the-badge)
 
 **Base URL**
 
 ```text
-https://garenaow.freefirelikes.com
+https://booyah.raizoku.com
 ```
 
 </div>
@@ -25,13 +25,13 @@ https://garenaow.freefirelikes.com
 
 | Área | Endpoints |
 |---|---|
-| Jogador | `/GetPlayer`, `/SearchPlayer`, `/history-passe` |
+| Jogador | `/GetPlayer`, `/CheckBan`, `/SearchPlayer`, `/history-passe` |
 | Guilda | `/SearchClan`, `/GetClan`, `/ClanJoin`, `/ClanQuit` |
 | Item e imagem | `/info-item`, `/items/<id>.png`, `/GetOneDb`, `/GetTwoDb`, `/clothes/<id>.png`, `/profileCard/<id>.png` |
 | Conta | `/GetWallet`, `/GetHistoryLogin`, `/GetDynamicDuo`, `/GetToken`, `/RevokeToken`, `/GetSuspect` |
 | Amigos | `/GetFriendList`, `/AddingFriend`, `/RemoveFriend`, `/AcceptFriend`, `/RejectFriend` |
 | Inventário e visual | `/GetInventory`, `/GetOutfit`, `/ChangeOutfit`, `/ChangeCharacter`, `/EquipEmote`, `/EquipWeaponSkin`, `/ChangeAvatar`, `/EquipBackpack` |
-| Serviço | `/GetMe`, `/GetBots` |
+| Serviço | `/`, `/GetMe`, `/GetBots` |
 
 **Regiões aceitas:** `BR`, `US`, `SAC`, `NA`, `IND`, `BD`, `ID`, `ME`, `VN`, `TH`, `CIS`, `RU`, `PK`, `SG`, `EU` e `TW`. A disponibilidade de cada região depende das contas bot ativas nela. Confira em `/GetBots`.
 
@@ -49,19 +49,25 @@ flowchart LR
 ### **1. Perfil do jogador, já com as imagens**
 
 ```bash
-curl "https://garenaow.freefirelikes.com/GetPlayer?uid=9333120359&region=BR&images=true"
+curl "https://booyah.raizoku.com/GetPlayer?uid=9333120359&region=BR&images=true"
 ```
 
 ### **2. Não sabe o UID? Busca pelo nick**
 
 ```bash
-curl "https://garenaow.freefirelikes.com/SearchPlayer?query=hubs&region=BR"
+curl "https://booyah.raizoku.com/SearchPlayer?query=hubs&region=BR"
 ```
 
 ### **3. Nome e imagem de um item**
 
 ```bash
-curl "https://garenaow.freefirelikes.com/info-item?id=203000001"
+curl "https://booyah.raizoku.com/info-item?id=203000001"
+```
+
+### **4. Check ban pelo UID**
+
+```bash
+curl "https://booyah.raizoku.com/CheckBan?uid=345944084&region=BR&formatar=true"
 ```
 
 > [!TIP]
@@ -76,16 +82,19 @@ curl "https://garenaow.freefirelikes.com/info-item?id=203000001"
 | `formatar` | `bool` | `true` devolve números com ponto (`1.234.567`), datas em `dd/mm/aaaa às hh:mm:ss` e ranks pelo nome. Sem ele, vem número cru e timestamp |
 | `images` | `bool` | Inclui as imagens/links de imagem na resposta, nas rotas que aceitam |
 | `forceRefresh` | `bool` | Só no `/GetPlayer`: ignora o cache e busca o perfil de novo |
+| `lang` | `string` | Só no `/CheckBan`: idioma da consulta de ban, ex: `en` (padrão), `pt`, `es` |
 
 Os nomes dos parâmetros não diferenciam maiúsculas de minúsculas. Valores booleanos aceitos: `true`, `1`, `sim`, `yes`, `on`.
 
 **Autenticação da conta:** as rotas da própria conta aceitam **uma** destas formas:
 
-| Forma | Parâmetros | Descrição |
+| Forma | Parâmetros | Exemplo |
 |---|---|---|
-| Conta guest | `uid` + `password` | UID e senha da credencial guest |
-| Access token | `access_token` | Access token da conta. Também aceita link EAT |
-| JWT | `jwt_token` | JWT do jogo já gerado |
+| Conta guest | `uid` + `password` | `/GetWallet?uid=123456789&password=SENHA` |
+| Access token | `access_token` | `/GetWallet?access_token=ACCESS123` |
+| JWT | `jwt_token` | `/GetWallet?jwt_token=eyJ...` |
+
+Isso vale para **todas** as rotas da conta: carteira, histórico de logins, duo, amigos, guilda, inventário, visual, equipamentos e `/GetSuspect`. As únicas exceções são o `/GetToken`, que aceita as fontes da seção dele (incluindo `eat`), e o `/RevokeToken`, que só aceita `access_token`.
 
 > [!WARNING]
 > Envie **só uma** forma por vez. Misturar conta guest com token retorna `INVALID_AUTH`, e mandar um JWT dentro de `access_token` retorna `JWT_IN_ACCESS_TOKEN`. JWT vai em `jwt_token`.
@@ -122,14 +131,14 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
   "success": true,
   "result": {
     "clothesCard": {
-      "png": "https://garenaow.freefirelikes.com/clothes/MAC-jA1062dP.png",
-      "jpg": "https://garenaow.freefirelikes.com/clothes/MAC-jA1062dP.jpg",
-      "webp": "https://garenaow.freefirelikes.com/clothes/MAC-jA1062dP.webp"
+      "png": "https://booyah.raizoku.com/clothes/MAC-jA1062dP.png",
+      "jpg": "https://booyah.raizoku.com/clothes/MAC-jA1062dP.jpg",
+      "webp": "https://booyah.raizoku.com/clothes/MAC-jA1062dP.webp"
     },
     "profileCard": {
-      "png": "https://garenaow.freefirelikes.com/profileCard/MAC-6o1eGEO9.png",
-      "jpg": "https://garenaow.freefirelikes.com/profileCard/MAC-6o1eGEO9.jpg",
-      "webp": "https://garenaow.freefirelikes.com/profileCard/MAC-6o1eGEO9.webp"
+      "png": "https://booyah.raizoku.com/profileCard/MAC-6o1eGEO9.png",
+      "jpg": "https://booyah.raizoku.com/profileCard/MAC-6o1eGEO9.jpg",
+      "webp": "https://booyah.raizoku.com/profileCard/MAC-6o1eGEO9.webp"
     },
     "basicInfo": {
       "accountId": "9333120359",
@@ -162,8 +171,8 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
     "inventory": {
       "characterId": 101000011,
       "characterName": "Moco",
-      "characterImageOne": "https://garenaow.freefirelikes.com/GetOneDb?uid=101000011&format=jpg",
-      "characterImageTwo": "https://garenaow.freefirelikes.com/GetTwoDb?uid=101000011&format=jpg",
+      "characterImageOne": "https://booyah.raizoku.com/GetOneDb?uid=101000011&format=jpg",
+      "characterImageTwo": "https://booyah.raizoku.com/GetTwoDb?uid=101000011&format=jpg",
       "clothes": [
         {
           "title": "Singlet (White)",
@@ -171,8 +180,8 @@ GET /GetPlayer?uid=9333120359&region=BR&images=true
           "collection": "NONE",
           "rarity": "GREEN",
           "type": "Clothes",
-          "ImageOne": "https://garenaow.freefirelikes.com/GetOneDb?uid=203000001&format=jpg",
-          "ImageTwo": "https://garenaow.freefirelikes.com/GetTwoDb?uid=203000001&format=jpg"
+          "ImageOne": "https://booyah.raizoku.com/GetOneDb?uid=203000001&format=jpg",
+          "ImageTwo": "https://booyah.raizoku.com/GetTwoDb?uid=203000001&format=jpg"
         }
       ],
       "weaponSkinShows": [
@@ -198,7 +207,59 @@ No `basicInfo` também vêm calculados `brPointsToNextRank` e `csPointsToNextRan
 
 ---
 
-### **2. Buscar jogador pelo nick**
+### **2. Check ban pelo UID**
+
+> **Verifica se a conta está banida pelo UID, com os dados básicos do jogador junto. Se estiver banida, o `banInfo` traz o status e o tempo do ban.**
+
+```http
+GET /CheckBan?uid=345944084&region=BR&formatar=true
+```
+
+| Parâmetro | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `uid` | `string` | Sim | ID da conta no jogo |
+| `region` | `string` | Sim | Região da conta, ex: `BR` |
+| `formatar` | `bool` | Não | Datas formatadas em vez de timestamp |
+| `lang` | `string` | Não | Idioma da consulta de ban. Padrão: `en` |
+
+**Resposta (conta limpa):**
+
+```json
+{
+  "success": true,
+  "result": {
+    "basicInfo": {
+      "accountId": "345944084",
+      "nickname": "ҳ̸lixingㅤxit",
+      "level": 72,
+      "region": "BR",
+      "releaseVersion": "OB56",
+      "createAt": "12/08/2018 às 19:00:17",
+      "lastLoginAt": "29/12/2026 às 10:42:39"
+    },
+    "banInfo": {
+      "isBanned": false
+    }
+  }
+}
+```
+
+**Resposta (conta banida):** o `basicInfo` vem igual, e o `banInfo` ganha o status e o tempo:
+
+```json
+"banInfo": {
+  "isBanned": true,
+  "banStatus": "Banned for 6 months",
+  "banPeriod": "6 months"
+}
+```
+
+> [!NOTE]
+> `banStatus` e `banPeriod` só aparecem quando a conta está banida. UID que não existe na região retorna `PLAYER_NOTFOUND`, igual ao `/GetPlayer`. Se a consulta de ban falhar, retorna `BAN_CHECK_FAILED`: tente de novo em instantes, não trate como conta limpa.
+
+---
+
+### **3. Buscar jogador pelo nick**
 
 > **Busca contas pelo nome e devolve UID, nível, EXP, likes, banner, avatar e guilda de cada resultado.**
 
@@ -240,7 +301,7 @@ GET /SearchPlayer?query=hubs&region=BR
 
 ---
 
-### **3. Buscar guilda pelo nome**
+### **4. Buscar guilda pelo nome**
 
 > **Busca guildas pelo nome: nível, slogan, capitão, membros, capacidade, pontos de atividade e requisitos.**
 
@@ -282,7 +343,7 @@ GET /SearchClan?query=hubs&region=BR
 
 ---
 
-### **4. Detalhes da guilda**
+### **5. Detalhes da guilda**
 
 > **Dados completos de uma guilda pelo ID: membros, online, pontos de atividade e requisitos de entrada.**
 
@@ -323,7 +384,7 @@ GET /GetClan?uid=1234567890&region=BR
 
 ---
 
-### **5. Histórico de passes**
+### **6. Histórico de passes**
 
 > **Todos os passes do jogador, do primeiro até o atual: nível alcançado em cada um e se ele tinha o passe elite.**
 
@@ -363,7 +424,7 @@ GET /history-passe?uid=9333120359&region=BR
 
 ---
 
-### **6. Informações do item**
+### **7. Informações do item**
 
 > **Nome, tipo, coleção, raridade e links de imagem de qualquer item pelo ID.**
 
@@ -386,8 +447,8 @@ GET /info-item?id=203000001
       "itemId": 203000001,
       "iconName": "Icon_avatar_vest_1",
       "titleTwo": "Singlet (White)",
-      "ImageOne": "https://garenaow.freefirelikes.com/GetOneDb?uid=203000001&format=jpg",
-      "ImageTwo": "https://garenaow.freefirelikes.com/GetTwoDb?uid=203000001&format=jpg"
+      "ImageOne": "https://booyah.raizoku.com/GetOneDb?uid=203000001&format=jpg",
+      "ImageTwo": "https://booyah.raizoku.com/GetTwoDb?uid=203000001&format=jpg"
     },
     "classification": {
       "type": "CLOTHES",
@@ -402,7 +463,7 @@ GET /info-item?id=203000001
 
 ---
 
-### **7. Imagens de item**
+### **8. Imagens de item**
 
 > **A imagem do item direto, no formato que você pedir. São dois bancos independentes: se um não tiver o item, tente o outro.**
 
@@ -428,7 +489,7 @@ GET /GetTwoDb?uid=203000001&format=webp
 
 ---
 
-### **8. Imagem do visual e cartão do jogador**
+### **9. Imagem do visual e cartão do jogador**
 
 > **As imagens geradas pelo `/GetPlayer?images=true`: o visual completo do personagem com cada peça destacada, e o cartão com avatar, banner, nick, guilda e nível.**
 
@@ -446,7 +507,37 @@ GET /profileCard/MAC-6o1eGEO9.png
 
 ---
 
-### **9. Suas estatísticas**
+### **10. Status do serviço**
+
+> **Versão do jogo atendida, desenvolvedores e estatísticas gerais do serviço: requisições do dia, total, tempo médio de resposta e uptime.**
+
+```http
+GET /
+```
+
+**Resposta:**
+
+```json
+{
+  "success": true,
+  "result": {
+    "ReleaseVersion": "OB56 - 1.135.11",
+    "Developers": "@HubsGGx • @YoshGGx",
+    "TelegramChannel": "https://t.me/M4niacNews",
+    "ServiceStatus": {
+      "DailyRequests": "1.234",
+      "TotalRequests": "56.789",
+      "AverageResponseTime": "120ms",
+      "Uptime": "2 days • 3 hours • 10 minutes",
+      "Status": "online"
+    }
+  }
+}
+```
+
+---
+
+### **11. Suas estatísticas**
 
 > **Estatísticas das requisições feitas nesta sessão: total, sucesso, latência e últimas rotas chamadas.**
 
@@ -491,7 +582,7 @@ GET /GetMe?formatar=true
 
 ---
 
-### **10. Contas bot por região**
+### **12. Contas bot por região**
 
 > **Quantas contas bot existem em cada região, quantas estão disponíveis e quantas caíram.**
 
@@ -523,7 +614,7 @@ Em `Accounts`, o primeiro número é o limite de contas ativas da região e os s
 
 ---
 
-### **11. Carteira da conta**
+### **13. Carteira da conta**
 
 > **Moedas, diamantes, diamantes Gop, total de recargas e nível pago.**
 
@@ -563,12 +654,14 @@ Aceita `formatar=true` para números e data formatados.
 
 ---
 
-### **12. Histórico de logins**
+### **14. Histórico de logins**
 
 > **Últimos logins da conta: data, aparelho, arquitetura e memória.**
 
 ```http
+GET /GetHistoryLogin?uid=123456789&password=SENHA
 GET /GetHistoryLogin?access_token=ACCESS123
+GET /GetHistoryLogin?jwt_token=eyJ...
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
@@ -603,12 +696,14 @@ Aceita `formatar=true` (data formatada e memória como `"4.096 MB"`).
 
 ---
 
-### **13. Duo Dinâmico**
+### **15. Duo Dinâmico**
 
 > **Parceiro de Duo Dinâmico da conta: nome, nível do duo, pontuação e dias ativos. `/DynamicDuo` é o mesmo endpoint.**
 
 ```http
+GET /GetDynamicDuo?uid=123456789&password=SENHA
 GET /GetDynamicDuo?access_token=ACCESS123
+GET /GetDynamicDuo?jwt_token=eyJ...
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
@@ -642,12 +737,14 @@ Aceita `formatar=true`. Conta sem duo retorna `DUO_NOT_FOUND`.
 
 ---
 
-### **14. Lista de amigos**
+### **16. Lista de amigos**
 
 > **Todos os amigos da conta, com nome, nível e região.**
 
 ```http
+GET /GetFriendList?uid=123456789&password=SENHA
 GET /GetFriendList?access_token=ACCESS123
+GET /GetFriendList?jwt_token=eyJ...
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
@@ -678,12 +775,14 @@ GET /GetFriendList?access_token=ACCESS123
 
 ---
 
-### **15. Ações de amizade**
+### **17. Ações de amizade**
 
 > **Enviar, remover, aceitar e recusar amizade. O `id` é o ID da conta do outro jogador no jogo.**
 
 ```http
+GET /AddingFriend?id=123456789&uid=987654321&password=SENHA
 GET /AddingFriend?id=123456789&access_token=ACCESS123
+GET /AddingFriend?id=123456789&jwt_token=eyJ...
 GET /RemoveFriend?id=123456789&access_token=ACCESS123
 GET /AcceptFriend?id=123456789&access_token=ACCESS123
 GET /RejectFriend?id=123456789&access_token=ACCESS123
@@ -725,12 +824,14 @@ Erros comuns: `FRIEND_ALREADY` (já são amigos), `FRIEND_NOT_FRIEND` (não são
 
 ---
 
-### **16. Entrar e sair de guilda**
+### **18. Entrar e sair de guilda**
 
 > **Pede para entrar numa guilda ou sai dela, usando a conta autenticada.**
 
 ```http
+GET /ClanJoin?clan=1234567890&uid=123456789&password=SENHA
 GET /ClanJoin?clan=1234567890&access_token=ACCESS123
+GET /ClanJoin?clan=1234567890&jwt_token=eyJ...
 GET /ClanQuit?clan=1234567890&access_token=ACCESS123
 ```
 
@@ -759,7 +860,7 @@ GET /ClanQuit?clan=1234567890&access_token=ACCESS123
 
 ---
 
-### **17. Gerar token**
+### **19. Gerar token**
 
 > **Gera ou converte o token da conta a partir de uma fonte: access token, conta guest, JWT ou EAT. Devolve JWT, access token, open ID e os prazos.**
 
@@ -791,7 +892,7 @@ GET /GetToken?eat=https://...eat=...
     "account": {
       "accountId": "987654321",
       "nickname": "Teste",
-      "releaseVersion": "OB56 - 1.135.4",
+      "releaseVersion": "OB56 - 1.135.11",
       "platform": "4",
       "region": "BR",
       "isEmulator": false,
@@ -816,7 +917,7 @@ GET /GetToken?eat=https://...eat=...
 
 ---
 
-### **18. Revogar token**
+### **20. Revogar token**
 
 > **Desloga e revoga um access token. Depois disso ele não funciona mais.**
 
@@ -846,12 +947,14 @@ Token já inválido ou revogado retorna `REVOKE_INVALID_TOKEN`. Aceita `formatar
 
 ---
 
-### **19. Inventário da conta**
+### **21. Inventário da conta**
 
 > **Todos os itens que a conta possui, agrupados por tipo. Com `images=true`, cada item vem com nome, raridade, coleção e imagem.**
 
 ```http
+GET /GetInventory?uid=123456789&password=SENHA&images=true
 GET /GetInventory?access_token=ACCESS123&images=true
+GET /GetInventory?jwt_token=eyJ...&images=true
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
@@ -877,8 +980,8 @@ GET /GetInventory?access_token=ACCESS123&images=true
         "name": "Singlet (White)",
         "rarity": "GREEN",
         "collection": "NONE",
-        "ImageOne": "https://garenaow.freefirelikes.com/GetOneDb?uid=203000001&format=jpg",
-        "ImageTwo": "https://garenaow.freefirelikes.com/GetTwoDb?uid=203000001&format=jpg"
+        "ImageOne": "https://booyah.raizoku.com/GetOneDb?uid=203000001&format=jpg",
+        "ImageTwo": "https://booyah.raizoku.com/GetTwoDb?uid=203000001&format=jpg"
       }
     ]
   }
@@ -890,12 +993,14 @@ GET /GetInventory?access_token=ACCESS123&images=true
 
 ---
 
-### **20. Visual equipado**
+### **22. Visual equipado**
 
 > **O que a conta está usando agora: personagem e cada peça do visual, por slot.**
 
 ```http
+GET /GetOutfit?uid=123456789&password=SENHA&images=true
 GET /GetOutfit?access_token=ACCESS123&images=true
+GET /GetOutfit?jwt_token=eyJ...&images=true
 ```
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
@@ -932,7 +1037,7 @@ Os slots são `head`, `shoe`, `bottom`, `top` e `facepaint`. `character` e `outf
 
 ---
 
-### **21. Trocar o visual e equipamentos**
+### **23. Trocar o visual e equipamentos**
 
 > **Troca peça do visual, personagem, emote, skin de arma, avatar e mochila da conta autenticada. A conta precisa ter o item.**
 
@@ -987,7 +1092,7 @@ Erros comuns: `INVALID_SLOT`, `OUTFIT_ALREADY_SET` (já está equipado) e os `*_
 
 ---
 
-### **22. Enviar conta para análise**
+### **24. Enviar conta para análise**
 
 > **Envia a conta autenticada para análise no servidor do jogo.**
 
@@ -1011,7 +1116,7 @@ GET /GetSuspect?jwt_token=eyJ...&time=perm
     "nickname": "Teste",
     "accountId": "987654321",
     "region": "BR",
-    "version": "OB56 - 1.135.4",
+    "version": "OB56 - 1.135.11",
     "time": "perm",
     "duration": "permanent"
   }
@@ -1053,6 +1158,7 @@ GET /GetSuspect?jwt_token=eyJ...&time=perm
 | `JWT_UNREADABLE` | Não deu para ler o JWT |
 | `REVOKE_FAILED` / `REVOKE_INVALID_TOKEN` | Falha ao revogar, ou token já inválido |
 | `PLAYER_NOTFOUND` / `CLAN_NOTFOUND` | Jogador ou guilda não encontrada na região |
+| `BAN_CHECK_FAILED` | Não deu para consultar o ban da conta, tente de novo |
 | `SEARCH_NO_PLAYERS` / `SEARCH_NO_CLANS` | Nenhum resultado para a busca |
 | `SEARCH_FAILED` / `CLAN_INFO` | Busca ou detalhes da guilda não completaram |
 | `ITEM_NOTFOUND` / `ITEM_IMAGE` / `ITEM_UNAVAILABLE` | Item ou imagem dele indisponível |
@@ -1107,7 +1213,7 @@ GET /GetSuspect?jwt_token=eyJ...&time=perm
 <summary><strong>Buscar pelo nick, pegar o perfil e mostrar a imagem do visual</strong></summary>
 
 ```js
-const BASE = "https://garenaow.freefirelikes.com";
+const BASE = "https://booyah.raizoku.com";
 
 // 1. Busca o jogador pelo nick
 const search = await fetch(`${BASE}/SearchPlayer?query=hubs&region=BR`)
@@ -1123,7 +1229,12 @@ const player = await fetch(`${BASE}/GetPlayer?uid=${uid}&region=BR&images=true&f
 const info = player.result.basicInfo;
 console.log(info.nickname, "nível", info.level, "rank", info.rank);
 
-// 3. Mostra a imagem do visual e o cartão
+// 3. Check ban do mesmo jogador
+const ban = await fetch(`${BASE}/CheckBan?uid=${uid}&region=BR&formatar=true`)
+  .then((r) => r.json());
+console.log("Banido?", ban.result.banInfo.isBanned);
+
+// 4. Mostra a imagem do visual e o cartão
 document.querySelector("#visual").src = player.result.clothesCard.png;
 document.querySelector("#cartao").src = player.result.profileCard.png;
 ```
@@ -1134,6 +1245,6 @@ document.querySelector("#cartao").src = player.result.profileCard.png;
 
 <div align="center">
 
-> **garenaow.freefirelikes.com - perfil, busca, guilda, itens e imagens de Free Fire em JSON, numa requisição só.**
+> **booyah.raizoku.com - perfil, busca, guilda, itens e imagens de Free Fire em JSON, numa requisição só.**
 
 </div>
